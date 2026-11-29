@@ -42,18 +42,28 @@ function ground(p: Plan) {
   g(-T.arcade, BAND.midS, T.arcade, BAND.south, BLOCKS);
 }
 
+/**
+ * Prayer-flag strings over the camp yards' mouths and the gorge path's and street's mouths. Each end ties to a hall
+ * wall or eave, or to a flag pole of its own (marked `pole`).
+ */
+export const FLAG_STRINGS: { a: Vec3; b: Vec3; count: number; pole?: 'b' }[] = [-1, 1].flatMap((s) => [
+  { a: [s * CAMP, 5.2, -26], b: [s * (T.edgeX - 0.6), 3.6, -34], count: 12, pole: 'b' as const },
+  { a: [s * CAMP, 5.2, 26], b: [s * (T.edgeX - 0.6), 3.6, 34], count: 12, pole: 'b' as const },
+  { a: [s * 48.4, 5.3, BAND.north], b: [s * 48, 4.6, -37], count: 8 },
+  { a: [s * 45, 5.4, BAND.south], b: [s * 45, 5.4, 36.8], count: 8 }
+]);
+
 /** Dressing with no colliders, every piece out of reach: prayer flags over the courts, shrubs along the rails. */
 const DRESSING: Element<Record<string, never>> = {
   draw(d: Drawer) {
     const t = new Pen(d, new Frame(0, 0, 0));
-    void t;
-    // Prayer flags from eave to eave over the camp yards' mouths, the gorge path's and the street's mouths.
-    const strings: [Vec3, Vec3, number][] = [];
-    for (const s of [-1, 1]) {
-      strings.push([[s * CAMP, 5.2, -26], [s * (T.edgeX - 0.4), 3.6, -34], 12], [[s * CAMP, 5.2, 26], [s * (T.edgeX - 0.4), 3.6, 34], 12]);
-      strings.push([[s * 46, 5.4, BAND.north], [s * 48, 4.6, -37], 8], [[s * 45, 5.4, BAND.south], [s * 45, 5.4, 36.8], 8]);
+    for (const { a, b, count, pole } of FLAG_STRINGS) {
+      prayerFlags(d, a, b, count);
+      if (!pole) continue;
+      const [x, y, z] = b;
+      t.cyl(x, 0, z, 0.08, y + 0.3, '#6b4a2a', undefined, 0, 8);
+      t.cone(x, y + 0.3, z, 0.1, 0.02, 0.22, '#d9a520', 'metal', 8);
     }
-    for (const [a, b, n] of strings) prayerFlags(d, a, b, n);
     for (const s of [-1, 1]) shrubs(d, [s * (CAMP + 1), -T.edge + 0.6], [s * (RAVINE + 2), -T.edge + 0.6], 71 + s);
   }
 };

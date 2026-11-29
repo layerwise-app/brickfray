@@ -20,7 +20,7 @@ interface RoofSpec {
 
 const PITCH = 0.75;
 
-function depthOf(p: RoofSpec) {
+function depthOf(p: Pick<RoofSpec, 'x0' | 'z0' | 'x1' | 'z1' | 'face'>) {
   return p.face === 'n' || p.face === 's' ? p.z1 - p.z0 : p.x1 - p.x0;
 }
 
@@ -28,6 +28,37 @@ export function roofHeight(kind: RoofKind, p: { x0: number; z0: number; x1: numb
   if (kind === 'flat') return 0.7;
   const depth = p.face === 'n' || p.face === 's' ? p.z1 - p.z0 : p.x1 - p.x0;
   return (depth / 2) * PITCH + 0.3;
+}
+
+/** Rise from one tile row to the next on a gable roof of this depth. */
+function rowRise(D: number) {
+  const rows = Math.max(3, Math.round((D / 2 + 0.3) / 0.42));
+  return ((D / 2 + 0.3) / rows) * PITCH;
+}
+
+/**
+ * Raises gable-roofed buildings so neighbours' tile rows never line up: their gable overhangs reach 0.2 m into each
+ * other, and rows of the same depth whose heights differ by about a whole row step share a front face and z-fight.
+ */
+export function staggerGables<T extends { x0: number; z0: number; x1: number; z1: number; height: number; face: Face; roof: RoofKind }>(list: T[]): T[] {
+  const done: T[] = [];
+  const clear = (b: T, o: T, lift: number) => {
+    const D = depthOf(b);
+    const gap = o.height - b.height - lift;
+    if (Math.abs(D - depthOf(o)) > 0.01 || (b.face === 'n' || b.face === 's') !== (o.face === 'n' || o.face === 's')) return Math.abs(gap) > 0.12;
+    const step = rowRise(D);
+    const off = ((gap % step) + step) % step;
+    return off > 0.11 && off < step - 0.11;
+  };
+  return list.map((b) => {
+    if (b.roof !== 'gable') return b;
+    const near = done.filter((o) => o.roof === 'gable' && o.x0 <= b.x1 + 0.3 && b.x0 <= o.x1 + 0.3 && o.z0 <= b.z1 + 0.3 && b.z0 <= o.z1 + 0.3);
+    let lift = 0;
+    while (lift < 1 && !near.every((o) => clear(b, o, lift))) lift += 0.04;
+    const out = { ...b, height: b.height + lift };
+    done.push(out);
+    return out;
+  });
 }
 
 /** Gable roofs from overlapping slope rows (ridge parallel to the façade), or flat roofs with clutter. */

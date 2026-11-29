@@ -2,6 +2,7 @@ import { PLATE } from '../engine/geometry';
 import { drawBlock, plates, slab, STAIRS, type Masonry, type StairParams } from './blocks';
 import type { Drawer, Element, Plan } from './plan';
 import { Pen } from './props-kit';
+import { staggerGables } from './roofs';
 import { burner, fence, greatStatue, guardians, house, kiosk, rail, ruin, stack, stele } from './temple-art';
 import { board, floorJoists, galleryRafters, naveCeiling } from './temple-interior';
 import { marketShed, ROOF_BLUE, villageLoad } from './temple-landmarks';
@@ -267,6 +268,7 @@ function hallStyle(q: Piece): Masonry {
 }
 
 let houses = 0;
+let lifts = new Map<Piece, number>();
 /** The face of a village house that looks onto the street or the lane. */
 const houseFace = (q: Piece): Face => (q.tag === 'river' || q.tag === 'court' ? 'n' : 's');
 
@@ -285,7 +287,7 @@ const DRAW: Record<Kind, (d: Drawer, q: Piece, e: Exposure) => void> = {
   },
   cloister: (d, q, e) => stone(d, q, e, SANDSTONE),
   kiosk: (d, q) => kiosk(d, q),
-  house: (d, q) => house(d, q, houses++, houseFace(q)),
+  house: (d, q) => house(d, q, houses++, houseFace(q), lifts.get(q) ?? 0),
   lintel: (d, q, e) => stone(d, q, e, q.min[1] > 2.5 && q.max[1] < 3.5 ? LINTEL : hallStyle(q), false),
   slab: (d, q, e) => {
     drawBlock(d, { min: q.min, max: [q.max[0], q.max[1] - PLATE, q.max[2]], surface: 'stone', style: SANDSTONE, faces: e.faces, top: 'none' });
@@ -325,6 +327,9 @@ export const TEMPLE: Element<{ pieces: Piece[] }> = {
   colliders: (p) => p.pieces.flatMap(pieceColliders),
   draw(d, p) {
     houses = 0;
+    const homes = p.pieces.filter((q) => q.kind === 'house');
+    const raised = staggerGables(homes.map((q) => ({ x0: q.min[0], z0: q.min[2], x1: q.max[0], z1: q.max[2], height: q.max[1], face: houseFace(q), roof: 'gable' as const })));
+    lifts = new Map(homes.map((q, k) => [q, raised[k]!.height - q.max[1]]));
     for (const q of p.pieces) DRAW[q.kind](d, q, exposure(q, p.pieces));
   }
 };

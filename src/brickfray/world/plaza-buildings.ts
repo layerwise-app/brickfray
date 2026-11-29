@@ -3,6 +3,7 @@ import type { Drawer, Plan } from './plan';
 import type { Block, Layout } from './plaza-layout';
 import { IRON } from './plaza-style';
 import { Pen } from './props-kit';
+import { staggerGables } from './roofs';
 import { faceFrame, hashString, shade, type Face } from './util';
 
 /**
@@ -40,7 +41,7 @@ const SHOPS: Record<string, { icon: ShopIcon; awning: [string, string]; sign: st
 
 /** Street-front buildings: every block dressed on the faces that look into the town, with roofs over them. */
 export function townBuildings(p: Plan, L: Layout) {
-  for (const b of L.blocks) p.add(BUILDING, building(b));
+  for (const b of staggerGables(L.blocks.map(building))) p.add(BUILDING, b);
 }
 
 function building(b: Block): BuildingParams {

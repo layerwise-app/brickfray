@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { MAPS } from './index';
 import { auditProfile, collectPieces, coplanar, floating, type Piece } from './map-audit';
+import { FLAG_STRINGS } from './temple-dressing';
 
 // Why each remaining coplanar overlap is tolerated. Counts are the most seen at detail 0 or 2; a new overlap, or more of an
 // allowed one, fails the test.
@@ -10,7 +11,7 @@ const CONTACT = 'a face pressed flat against a hollow wall (siding or panel body
 const UNDERSIDE = 'downward faces inside a roof or gantry, not visible from any walkable spot';
 const UNDERGROUND = 'faces below the street surface (canal walls, footings)';
 const TRIM = 'trim bands sharing a face with the masonry they sit on, a few cm tall; no flicker seen at play distance';
-const TERRACE = 'neighbouring terrace roofs overhang into each other by 0.2 m with identical profiles; needs a per-house height stagger';
+const RIDGE = 'back faces of the top tile rows where two staggered gable overhangs cross; the higher roof covers them';
 const MASONRY = 'temple rock and plinth courses whose staggered blocks share faces; mostly hidden between courses';
 const ROCKS = 'random rock clusters whose boulders share faces';
 const SHIP = 'ship hull side and its cap rail';
@@ -65,14 +66,13 @@ const ALLOW: [map: string, a: string, b: string, max: number, why: string][] = [
   ['plaza', 'plaza-things', 'plaza-town', 8, SLIVER],
   ['plaza', 'plaza-town', 'plaza-town', 10, SLIVER],
   ['plaza', 'props-nature', 'props-nature', 1, SLIVER],
-  ['plaza', 'roofs', 'roofs', 18, TERRACE],
   ['plaza', '~plaza-backdrop', '~plaza-backdrop', 79, FAR],
   ['plaza', '~skyline', '~skyline', 15, FAR],
   ['temple', 'blocks', 'blocks', 452, MASONRY],
   ['temple', 'blocks', 'facade', 12, TRIM],
   ['temple', 'blocks', 'temple-ornament', 7, TRIM],
   ['temple', 'blocks', 'temple-parts', 11, SLIVER],
-  ['temple', 'roofs', 'roofs', 35, TERRACE],
+  ['temple', 'roofs', 'roofs', 4, RIDGE],
   ['temple', 'temple-ornament', 'temple-ornament', 8, TRIM],
   ['temple', 'temple-things', 'temple-things', 19, ROCKS],
   ['temple', '~blocks', '~blocks', 51, FAR],
@@ -94,3 +94,11 @@ describe.each(Object.values(MAPS))('$id', (map) => {
     expect(over).toEqual([]);
   }, 180_000);
 });
+
+test('temple: both ends of every prayer-flag string are tied to something', () => {
+  const temple = Object.values(MAPS).find((m) => m.id === 'temple')!;
+  const solid = collectPieces(temple, auditProfile(2)).filter((p) => !/temple-props\.ts:\d+ < temple-dressing/.test(p.site));
+  const tied = ([x, y, z]: [number, number, number]) =>
+    solid.some((p) => p.min.x - 0.05 <= x && x <= p.max.x + 0.05 && p.min.y - 0.05 <= y && y <= p.max.y + 0.05 && p.min.z - 0.05 <= z && z <= p.max.z + 0.05);
+  expect(FLAG_STRINGS.flatMap((f) => [f.a, f.b]).filter((e) => !tied(e))).toEqual([]);
+}, 180_000);

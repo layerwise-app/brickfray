@@ -175,14 +175,14 @@ export function fence(d: Drawer, q: Piece) {
 }
 
 /** Village house front facing the play area: plaster, shutters, a door and a tiled roof (facade's building, drawn only). */
-export function house(d: Drawer, q: Piece, i: number, face: Face = 'w') {
+export function house(d: Drawer, q: Piece, i: number, face: Face = 'w', lift = 0) {
   const walls = [['#ece4d2', '#e3d9c4'], ['#e8c89a', '#dcbb8a'], ['#d9a89a', '#cf9a8c'], ['#cfe0d0', '#c2d4c3']][i % 4]!;
   BUILDING.draw?.(d, {
     x0: q.min[0],
     z0: q.min[2],
     x1: q.max[0],
     z1: q.max[2],
-    height: q.max[1],
+    height: q.max[1] + lift,
     face,
     wall: walls,
     trim: '#7a4a2a',
