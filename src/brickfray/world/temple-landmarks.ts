@@ -95,7 +95,7 @@ export function marketShed(d: Drawer, q: Piece) {
   t.box((x0 + x1) / 2, 0.9, front - 0.25, x1 - x0, 0.1, 0.5, '#6a4a2e', undefined, 0);
   if (d.detail > 0) {
     const n = Math.floor((x1 - x0) / 0.5);
-    for (let i = 0; i < n; i++) t.prism('awn', [[0, 0], [-1.0, -0.42], [-1.0, -0.36], [0, 0.06]], 0.5, x0 + 0.25 + i * 0.5, h, front, i % 2 ? '#c8231b' : '#f2e6c8');
+    for (let i = 0; i < n; i++) t.prism('stall-awn', [[0, 0], [-1.0, -0.42], [-1.0, -0.36], [0, 0.06]], 0.5, x0 + 0.25 + i * 0.5, h, front, i % 2 ? '#c8231b' : '#f2e6c8');
     const rng = new Rng(Math.round(x0 * 7 + z0));
     for (let i = 0; i < 3; i++) t.ball(x0 + 0.6 + i * 1.2, 1.12, front - 0.25, 0.22, rng.pick(['#e0742c', '#6fa03a', '#d8b050']), [1.2, 0.7, 1], 0.2, i + 1);
   }

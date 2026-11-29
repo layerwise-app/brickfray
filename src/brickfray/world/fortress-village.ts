@@ -83,7 +83,7 @@ export function house(d: Drawer, x: number, y: number, z: number, facing: Facing
 function window(t: Pen, u: number, y: number, face: number, w: number, h: number, timber: string, d: Drawer) {
   t.box(u, y, face + 0.01, w + 0.2, h + 0.2, 0.08, timber, undefined, 0);
   t.box(u, y + 0.1, face + 0.04, w, h, 0.08, GLASS, 'glass', 0);
-  if (d.detail > 0) t.box(u, y + 0.1 + h / 2 - 0.04, face + 0.09, w, 0.08, 0.04, timber, undefined, 0);
+  if (d.detail > 0) t.box(u, y + 0.1 + h / 2 - 0.04, face + 0.09, w - 0.02, 0.08, 0.04, timber, undefined, 0);
 }
 
 /** Parish church: a nave with tall windows, a west tower with a belfry and a slate spire; the tower faces `facing`. */
@@ -122,8 +122,9 @@ export function windmill(d: Drawer, x: number, y: number, z: number, facing: Fac
   t.box(0, hub.y - 7.2, hub.z + 0.3, 0.26, 14.4, 0.2, spar, undefined, 0);
   t.box(0, hub.y - 0.13, hub.z + 0.3, 14.4, 0.26, 0.2, spar, undefined, 0);
   for (const s of [-1, 1]) {
-    t.box(0.85, hub.y + s * 4.2 - 2.6, hub.z + 0.42, 1.4, 5.2, 0.06, cloth, undefined, 0);
-    t.box(s * 4.2, hub.y + 0.18, hub.z + 0.42, 5.2, 1.4, 0.06, cloth, undefined, 0);
+    // Each sail's cloth laps a centimetre over its spar.
+    t.box(0.82, hub.y + s * 4.2 - 2.6, hub.z + 0.42, 1.4, 5.2, 0.06, cloth, undefined, 0);
+    t.box(s * 4.2, hub.y + 0.12, hub.z + 0.42, 5.2, 1.4, 0.06, cloth, undefined, 0);
   }
 }
 

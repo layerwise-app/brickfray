@@ -53,11 +53,11 @@ function shore(box: Box, side: number) {
   const { x: x0, z: z1, far } = SHORE;
   const z0 = QUAY.z1 - 2;
   const [a, b] = side < 0 ? [-far, -x0] : [x0, far];
-  box(a, WATER_Y - 0.6, z0, b, 0, z1, '#a39a8a');
+  box(a, WATER_Y - 0.6, z0, b, -0.01, z1, '#a39a8a');
   const edge = side * x0;
   box(Math.min(edge, edge - side * 1.2), -0.02, z0, Math.max(edge, edge - side * 1.2), 0.14, z1, '#d9d2c1');
   box(a, -0.02, z1 - 1.2, b, 0.14, z1, '#d9d2c1');
-  box(Math.min(edge, edge + side * 0.1), WATER_Y, z0, Math.max(edge, edge + side * 0.1), WATER_Y + 0.4, z1, '#3d4441');
+  box(Math.min(edge, edge + side * 0.1), WATER_Y, z0, Math.max(edge, edge + side * 0.1), WATER_Y + 0.4, z1 - 0.05, '#3d4441');
 }
 
 /** Container stacks past each base road's fence, in blocks with truck lanes between, and two ship-to-shore cranes. */
@@ -71,7 +71,7 @@ function terminal(box: Box, side: number, detail: number) {
       const levels = rng.int(1, 4);
       for (let k = 0; k < levels; k++) {
         const c = rng.pick(BOX_COLORS);
-        box(x - STACK.length / 2, k * STACK.height, z, x + STACK.length / 2, (k + 1) * STACK.height - 0.05, z + STACK.width, k === levels - 1 ? c : shade(c, -0.08));
+        box(x - STACK.length / 2, k * STACK.height, z, x + STACK.length / 2, (k + 1) * STACK.height, z + STACK.width, k === levels - 1 ? c : shade(c, -0.08));
       }
     }
   }

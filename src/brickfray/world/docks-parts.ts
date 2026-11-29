@@ -126,7 +126,7 @@ export const EDGE_RAIL: Element<{ x0: number; z0: number; x1: number; z1: number
     const n = Math.max(1, Math.round(len / (d.detail === 0 ? 3.2 : 1.6)));
     for (let i = 0; i <= n; i++) {
       const u = (alongX ? p.x0 : p.z0) + (i * len) / n;
-      t.box(alongX ? u : cx, 0, alongX ? cz : u, 0.08, h, 0.08, '#545c63', 'metal', 0);
+      t.box(alongX ? u : cx, 0, alongX ? cz : u, 0.08, h - 0.01, 0.08, '#545c63', 'metal', 0);
     }
     const span = (y: number, sh: number, w: number, color: string) =>
       t.box(cx, y, cz, alongX ? len : w, sh, alongX ? w : len, color, 'metal', 0);

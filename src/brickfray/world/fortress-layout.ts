@@ -185,7 +185,6 @@ function east(w: Works) {
   w.box('timber', 47.2, 0, F.laneNE, 48.0, 4.8, -GATE.tower, { tag: 'cart-shed' });
   w.box('paling', 47.2, 0, GATE.tower, 48.0, 1.6, F.laneSE);
   w.blind('timber', false, 48.0, 1, [[-20.8, -17.6, 0, 3.4], [-25.6, -24.4, 1.8, 3.4]]);
-  w.blind('hall', false, 48.0, 1, [[16.0, 18.4, 0, 3.0], [21.6, 22.8, 1.8, 3.4], [12.8, 14.0, 1.8, 3.4]]);
   // Curtain, corner towers.
   w.box('curtain', 35.2, 0, -24.8, 36.8, H, -GATE.room);
   w.box('curtain', 35.2, 0, GATE.room, 36.8, H, 24.0);
@@ -313,7 +312,9 @@ function centre(w: Works) {
   w.box('rail', -half, F.loft + 1.0, front - 0.8, half, F.loft + 1.6, front, { bulletsPass: true });
   for (const s of [-1, 1] as const) {
     w.box('block', Math.min(s * Math.abs(stair), s * half), 0, 30.4, Math.max(s * Math.abs(stair), s * half), 4.8, body, { tag: 'mill' });
-    w.stairs({ x: s * Math.abs(stair), z: body + 0.8, y0: 0, dir: s < 0 ? 'e' : 'w', width: 1.6, steps: 7, wood: true });
+    // The east flight's foot is the quay's own step, so it starts one step up instead of doubling it.
+    const up = s > 0 ? 1 : 0;
+    w.stairs({ x: s * (Math.abs(stair) - up * F.run), z: body + 0.8, y0: up * F.rise, dir: s < 0 ? 'e' : 'w', width: 1.6, steps: 7 - up, wood: true });
   }
   w.box('ford', -MILL.race, F.ford - 0.6, front, MILL.race, F.ford, F.edge, { walk: true });
   // Extra waypoints round corners where the nearest one would not see a player standing against the wall.

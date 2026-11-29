@@ -15,9 +15,9 @@ export const COIL_TOP = COIL.cradle + COIL.r * 2;
 function coil(t: Pen, y: number, z: number, color: string) {
   for (const x of [-0.4, 0.4]) t.box(x, y, z, 0.16, COIL.cradle, COIL.r * 1.7, '#7d5434', undefined, 0.01);
   const cy = y + COIL.cradle + COIL.r;
-  t.cylX(-COIL.width / 2, cy, z, COIL.r, COIL.width, color, 'metal', 0.03);
-  t.cylX(-COIL.width / 2 - 0.01, cy, z, COIL.r * 0.42, COIL.width + 0.02, DARK, 'metal');
-  if (t.detail > 0) for (const x of [-0.3, 0.3]) t.cylX(x - 0.03, cy, z, COIL.r + 0.012, 0.06, '#c8cdd2', 'metal');
+  t.cylX(0, cy, z, COIL.r, COIL.width, color, 'metal', 0.03);
+  t.cylX(0, cy, z, COIL.r * 0.42, COIL.width + 0.02, DARK, 'metal');
+  if (t.detail > 0) for (const x of [-0.3, 0.3]) t.cylX(x, cy, z, COIL.r + 0.012, 0.06, '#c8cdd2', 'metal');
 }
 
 /** Coil collider: one box to the full 1.22 m, so there is no bevel ledge low enough to climb onto the coils from the ground. */
@@ -61,7 +61,7 @@ export const FLAT_WAGON: Element<At> = {
     }
     for (const sx of [-1, 1]) {
       t.box(sx * (L / 2 + 0.05), 0.55, 0, 0.1, 0.3, WAGON.width - 0.4, '#1b1f23', 'metal', 0);
-      for (const sz of [-1, 1]) t.cylX(sx * (L / 2 + 0.05) + (sx < 0 ? -0.3 : 0), 0.7, sz * 0.85, 0.16, 0.3, '#545c63', 'metal');
+      for (const sz of [-1, 1]) t.cylX(sx * (L / 2 + 0.2), 0.7, sz * 0.85, 0.16, 0.3, '#545c63', 'metal');
     }
     if (d.detail > 0) for (let x = -L / 2 + 0.6; x < L / 2; x += 1.2) for (const sz of [-1, 1]) t.box(x, 0.66, sz * (WAGON.width / 2 + 0.01), 0.08, 0.38, 0.02, '#4a3a30', undefined, 0);
     // The hood: three telescoping sections over the coils, a rounded top, ribs at the section joints.

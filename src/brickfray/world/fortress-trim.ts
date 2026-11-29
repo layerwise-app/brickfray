@@ -50,7 +50,16 @@ export function exposure(q: Piece, all: Piece[]): { faces: Face[]; top: boolean 
     for (const x of across(x0, x1)) pts.n.push([x, y, z0 - 0.05]), pts.s.push([x, y, z1 + 0.05]);
     for (const z of across(z0, z1)) pts.w.push([x0 - 0.05, y, z]), pts.e.push([x1 + 0.05, y, z]);
   }
-  const faces = ALL.filter((f) => !pts[f].every(([x, y, z]) => inside(x, y, z)));
+  // A face lying in the plane of a bigger piece's face, within it, would z-fight with it: that piece draws it.
+  const plane: Record<Face, (o: Piece) => boolean> = {
+    n: (o) => Math.abs(o.min[2] - z0) < 0.01 && o.min[0] <= x0 + 0.01 && o.max[0] >= x1 - 0.01,
+    s: (o) => Math.abs(o.max[2] - z1) < 0.01 && o.min[0] <= x0 + 0.01 && o.max[0] >= x1 - 0.01,
+    w: (o) => Math.abs(o.min[0] - x0) < 0.01 && o.min[2] <= z0 + 0.01 && o.max[2] >= z1 - 0.01,
+    e: (o) => Math.abs(o.max[0] - x1) < 0.01 && o.min[2] <= z0 + 0.01 && o.max[2] >= z1 - 0.01
+  };
+  const span = (o: Piece, f: Face) => (o.max[1] - o.min[1]) * (f === 'n' || f === 's' ? o.max[0] - o.min[0] : o.max[2] - o.min[2]);
+  const shared = (f: Face) => near.some((o) => o.min[1] <= y0 + 0.01 && o.max[1] >= y1 - 0.01 && plane[f](o) && (span(o, f) > span(q, f) + 1e-6 || all.indexOf(o) < all.indexOf(q)));
+  const faces = ALL.filter((f) => !pts[f].every(([x, y, z]) => inside(x, y, z)) && !shared(f));
   const top = !across(x0, x1).every((x) => across(z0, z1).every((z) => inside(x, y1 + 0.05, z)));
   return { faces, top };
 }
@@ -68,8 +77,10 @@ function surround(d: Drawer, o: Opening) {
   const out = 0.12;
   for (const f of frames) {
     const t = new Pen(d, f);
-    for (const s of [-1, 1]) t.box(s * (w / 2 + bar / 2), o.y0, out / 2 - 0.02, bar, h + bar, out, color, undefined, 0.02);
-    t.box(0, o.y1, out / 2 - 0.02, w + bar * 2 + 0.12, bar, out + 0.04, color, undefined, 0.02);
+    // Jambs lap a centimetre into the opening and stop short of the wall's corner, the head sits a centimetre under the
+    // wall above: openings meet other walls' faces, and shared planes would z-fight.
+    for (const s of [-1, 1]) t.box(s * (w / 2 - 0.01 + (bar - 0.01) / 2), o.y0, out / 2 - 0.02, bar - 0.01, h + bar, out, color, undefined, 0.02);
+    t.box(0, o.y1 - 0.01, out / 2 - 0.02, w + bar * 2 + 0.12, bar, out + 0.04, color, undefined, 0.02);
     if (o.blind) {
       // A shut oak door with its iron straps, or a leaded window with a mullion, set into the solid front.
       t.box(0, o.y0, 0.03, w, h, 0.06, o.door ? '#6e4a2f' : '#2e3a44', undefined, 0);
@@ -123,10 +134,11 @@ export function shedRoof(d: Drawer, r: Roof) {
     for (let k = 0; k < rows; k++) {
       const zf = side === 1 ? over - k * run : -D - over + k * run;
       const zb = zf - side * run * (rows === 1 ? 1 : 1.6);
-      const y0 = r.base - 0.05 + k * run * pitch;
-      const prof: [number, number][] = [[zf, y0], [zf, y0 + 0.1], [zb, y0 + 0.1 + (zf - zb) * side * pitch], [zb, y0]];
+      // Relative to the eaves, placed at r.base: the cached profile must not depend on the roof's height.
+      const y0 = -0.05 + k * run * pitch;
+      const prof: [number, number][] = [[zf, y0], [zf, y0 + 0.1], [zb, y0 + (rows === 1 ? 0.1 : 0.07) + (zf - zb) * side * pitch], [zb, y0]];
       const tint = k % 2 ? shade(r.color, -0.06) : r.color;
-      t.prism(`shed-row:${side}:${run.toFixed(3)}:${k}:${D}:${rows}`, prof, length + 0.4, length / 2, 0, 0, tint);
+      t.prism(`shed-row:${side}:${run.toFixed(3)}:${k}:${D}:${rows}`, prof, length + 0.4 + (k % 2) * 0.06, length / 2, r.base, 0, tint);
     }
   }
   t.box(length / 2, r.base + rise - 0.02, -D / 2, length + 0.44, 0.2, 0.3, shade(r.color, -0.2), undefined, 0.03);

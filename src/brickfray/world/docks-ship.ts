@@ -60,7 +60,7 @@ export const RED_SHIP: Element<ShipParams> = {
     const cabin = SHIP.deck + CABIN_H;
     // Hull to the deck; the stern block and the bulwarks (open at the gangway gates) above it, white-capped.
     t.span(-h, WATER_Y - 0.6, -b, bow, SHIP.deck, b, HULL, 'metal', 0);
-    t.span(-h, SHIP.deck, -b, -DECK_X, top, b, HULL, 'metal', 0);
+    t.span(-h, SHIP.deck, -b, -DECK_X, top - 0.01, b, HULL, 'metal', 0);
     t.span(-h - 0.03, top - 0.18, -b - 0.03, -DECK_X, top, b + 0.03, WHITE, 'metal', 0);
     const walls: [number, number, number, number][] = [[-DECK_X, DECK_X, b - 0.2, b + 0.03], ...RAIL_RUNS.map(([a, c]): [number, number, number, number] => [a, c, -b - 0.03, -b + 0.2])];
     for (const [a, c, z0, z1] of walls) {
@@ -68,7 +68,7 @@ export const RED_SHIP: Element<ShipParams> = {
       t.span(a, top - 0.18, z0, c, top, z1, WHITE, 'metal', 0);
     }
     // The bow is the forecastle: it rises to the cabin top from where the walkable deck ends.
-    t.prismUp('ship2-bow', [[0, -b], [h - bow, -b * 0.3], [h - bow, b * 0.3], [0, b]], cabin - (WATER_Y - 0.6), bow, WATER_Y - 0.6, 0, HULL, 'metal');
+    t.prismUp('ship2-bow', [[0, -b], [h - bow, -b * 0.3], [h - bow, b * 0.3], [0, b]], cabin - 0.01 - (WATER_Y - 0.6), bow, WATER_Y - 0.6, 0, HULL, 'metal');
     t.prismUp('ship2-bow-cap', [[0, -b - 0.02], [h - bow + 0.02, -b * 0.3 - 0.02], [h - bow + 0.02, b * 0.3 + 0.02], [0, b + 0.02]], 0.16, bow, cabin - 0.16, 0, WHITE, 'metal');
     t.span(-h - 0.02, WATER_Y - 0.6, -b - 0.02, bow, WATER_Y + 0.25, b + 0.02, BOOT, 'metal', 0);
     // Deck (the inner faces of the bulwarks read as a darker band above it).
@@ -76,7 +76,7 @@ export const RED_SHIP: Element<ShipParams> = {
     t.span(-DECK_X, SHIP.deck, -b + 0.2, DECK_X, top - 0.18, -b + 0.24, shade(HULL, -0.25), 'metal', 0);
     t.span(-DECK_X, SHIP.deck, b - 0.24, DECK_X, top - 0.18, b - 0.2, shade(HULL, -0.25), 'metal', 0);
     // End cabins: the poop (west, raised over the stern) and the forecastle (the bow, east), white-capped.
-    t.span(-h, top, -b, -DECK_X, cabin, b, HULL, 'metal', 0);
+    t.span(-h, top, -b, -DECK_X, cabin - 0.01, b, HULL, 'metal', 0);
     t.span(-h - 0.02, cabin - 0.16, -b - 0.02, -DECK_X + 0.02, cabin, b + 0.02, WHITE, 'metal', 0);
     for (const s of [-1, 1]) {
       t.span(s * DECK_X - 0.06, SHIP.deck, -b + 0.4, s * DECK_X + 0.06, SHIP.deck + CABIN_H - 0.2, b - 0.4, shade(HULL, -0.1), 'metal', 0);
@@ -115,12 +115,13 @@ function house(t: Pen, b: number) {
   t.span(-HOUSE.x, y, z0, HOUSE.x, y + 3.0, z1, WHITE, undefined, 0);
   t.span(-HOUSE.x - 0.4, y + 3.0, z0 - 0.4, HOUSE.x + 0.4, y + 3.2, z1 + 0.4, shade(WHITE, -0.1), undefined, 0);
   t.span(-HOUSE.x + 0.3, y + 3.2, z0 + 0.2, HOUSE.x - 0.3, 8.4, z1 - 0.2, WHITE, undefined, 0);
-  for (const z of [z0 - 0.01, z1 - 0.03]) t.span(-HOUSE.x + 0.5, 7.0, z, HOUSE.x - 0.5, 7.8, z + 0.04, '#26323a', undefined, 0);
+  // The bridge windows sit on the upper storey, 0.2 m in from the lower one.
+  for (const z of [z0 + 0.19, z1 - 0.23]) t.span(-HOUSE.x + 0.5, 7.0, z, HOUSE.x - 0.5, 7.8, z + 0.04, '#26323a', undefined, 0);
   for (const z of [z0 - 0.01, z1 - 0.03]) for (const x of [-1.2, 0, 1.2]) t.span(x - 0.35, y + 1.2, z, x + 0.35, y + 2.0, z + 0.04, '#26323a', undefined, 0);
-  t.span(-0.9, 8.4, -0.9, 0.9, 10.8, 0.9, HULL, 'metal', 0);
+  t.span(-0.9, 8.4, -0.9, 0.9, 10.79, 0.9, HULL, 'metal', 0);
   t.span(-0.95, 10.2, -0.95, 0.95, 10.8, 0.95, BOOT, 'metal', 0);
   t.span(-0.94, 9.1, -0.94, 0.94, 9.6, 0.94, WHITE, 'metal', 0);
-  for (const z of [z0 - 0.5, z1 + 0.5]) t.box(0, y + 3.3, z, 3.4, 0.7, 0.8, '#e67e22', undefined, 0.04);
+  for (const z of [z0 - 0.5, z1 + 0.5]) t.box(0, y + 3.2, z, 3.4, 0.7, 0.8, '#e67e22', undefined, 0.04);
 }
 
 /** A mast with a cross-tree and a derrick boom resting over the cargo (`lean` toward the ship's middle). */

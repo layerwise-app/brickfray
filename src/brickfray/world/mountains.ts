@@ -47,6 +47,7 @@ export function mountainRange(d: Drawer, o: RangeOptions) {
       snow: mix('#f8f8f6', o.haze, 0.16)
     };
     const shoulders = rng.int(1, 2);
+    // Neighbouring peaks and shoulders share terrace heights; a different sink per mesh keeps their flats apart.
     for (let k = 0; k <= shoulders; k++) {
       const side = k === 0 ? 0 : (k % 2 ? 1 : -1) * rng.range(0.5, 0.85) * r;
       const x = Math.cos(a) * dist - Math.sin(a) * side;
@@ -54,11 +55,11 @@ export function mountainRange(d: Drawer, o: RangeOptions) {
       const m = terraces(rng, k === 0 ? r : r * rng.range(0.6, 0.8), k === 0 ? h : h * rng.range(0.5, 0.72), segs, step, o.green ?? false);
       for (const zone of ZONES) {
         const g = m.parts[zone];
-        if (g) d.put(f, d.uid('mtn'), () => g, x, -2, z, { color: zone === 'snow' ? colors.snow : colors[zone], finish: 'rubber' });
+        if (g) d.put(f, d.uid('mtn'), () => g, x, -2 - (i % 3) * 0.15 - k * 0.05, z, { color: zone === 'snow' ? colors.snow : colors[zone], finish: 'rubber' });
       }
       if (d.detail === 0) continue;
       const tree = mix('#24452a', o.haze, 0.36);
-      for (const p of m.trees) t.cone(x + p.x, p.y - 2, z + p.z, p.s * 0.45, 0, p.s, tree, 'rubber', 5);
+      for (const p of m.trees) t.cone(x + p.x, p.y - 2 - (i % 3) * 0.15 - k * 0.05, z + p.z, p.s * 0.45, 0, p.s, tree, 'rubber', 5);
     }
   }
 }

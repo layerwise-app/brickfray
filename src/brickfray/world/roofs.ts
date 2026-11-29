@@ -39,7 +39,7 @@ export function drawRoof(d: Drawer, p: RoofSpec) {
   const rng = new Rng(p.seed ?? Math.round(p.x0 * 7 + p.z1 * 5));
   if (p.roof === 'flat') {
     const c = shade(p.wall[0]!, -0.08);
-    t.box(length / 2, base, -D / 2, length, 0.08, D, '#7c8389', undefined, 0);
+    t.box(length / 2, base, -D / 2, length - 0.02, 0.08, D - 0.02, '#7c8389', undefined, 0);
     t.box(length / 2, base, -0.2, length, 0.7, 0.4, c, undefined, 0.02);
     t.box(length / 2, base, -D + 0.2, length, 0.7, 0.4, c, undefined, 0.02);
     for (const u of [0.2, length - 0.2]) t.box(u, base, -D / 2, 0.4, 0.7, D, c, undefined, 0.02);
@@ -60,7 +60,8 @@ export function drawRoof(d: Drawer, p: RoofSpec) {
   const over = 0.3;
   const c = p.roofColor;
   if (d.detail === 0) {
-    t.prism('roof-low', [[over, -0.05], [-D / 2, rise], [-D - over, -0.05]].map(([z, y]) => [z!, y!]) as [number, number][], length + 0.4, length / 2, base, -0, c);
+    // Prism geometry is cached by key: the key carries everything its profile depends on.
+    t.prism(`roof-low:${D}`, [[over, -0.05], [-D / 2, rise], [-D - over, -0.05]].map(([z, y]) => [z!, y!]) as [number, number][], length + 0.4, length / 2, base, -0, c);
     t.prism(`gable:${D}`, [[0, 0], [-D / 2, rise], [-D, 0]], length - 0.02, length / 2, base, 0, shade(p.wall[0]!, -0.1));
     return;
   }
@@ -73,17 +74,23 @@ export function drawRoof(d: Drawer, p: RoofSpec) {
     for (let k = 0; k < rows; k++) {
       const zf = side === 1 ? over - k * run : -D - over + k * run;
       const zb = zf - side * run * 1.6;
-      const y0 = base - 0.05 + k * dy;
+      // Profiles are relative to the eaves (placed at `base`): cached geometry is shared across buildings of every height.
+      const y0 = -0.05 + k * dy;
       const prof: [number, number][] = [
         [zf, y0],
         [zf, y0 + 0.1],
-        [zb, y0 + 0.1 + run * 1.6 * PITCH],
+        // The back edge dips under the next row up: on the shared slope plane the two would z-fight.
+        [zb, y0 + 0.07 + run * 1.6 * PITCH],
         [zb, y0]
       ];
       const key = `roof-row:${side}:${run.toFixed(3)}:${k}:${D}`;
+      // Rows overlap their neighbours: odd rows reach 3 cm further at the gables, so the end caps never share a plane.
+      const reach = k % 2 ? 0.03 : 0;
       for (let s = 0; s < segs; s++) {
         const tint = (k + s) % 3 === 0 ? shade(c, 0.07) : (k + s) % 3 === 1 ? c : shade(c, -0.06);
-        t.prism(key, prof, segLen - 0.01, -0.2 + segLen * (s + 0.5), 0, 0, tint);
+        const u0 = -0.2 + segLen * s + 0.005 - (s === 0 ? reach : 0);
+        const u1 = -0.2 + segLen * (s + 1) - 0.005 + (s === segs - 1 ? reach : 0);
+        t.prism(key, prof, u1 - u0, (u0 + u1) / 2, base, 0, tint);
       }
     }
   }

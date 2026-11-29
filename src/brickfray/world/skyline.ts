@@ -64,7 +64,8 @@ function building(t: Pen, rng: Rng, detail: number, b: Building, haze: (c: strin
   const trim = haze(shade(b.color, -0.25), 0.8);
   const gable = h < 16 && rng.chance(0.5);
   const top = Math.floor((h - 1.2) / STOREY) * STOREY;
-  t.box(x, 0, z, w, h, dd, wall, undefined, 0);
+  // The body stops a centimetre under its cap (its top would z-fight with the cap's).
+  t.box(x, 0, z, w, h - 0.01, dd, wall, undefined, 0);
 
   const primary: [number, number] = Math.abs(x) > Math.abs(z) ? [-Math.sign(x), 0] : [0, -Math.sign(z)];
   const secondary: [number, number] = primary[0] ? [0, -Math.sign(z)] : [-Math.sign(x), 0];
@@ -103,7 +104,7 @@ function building(t: Pen, rng: Rng, detail: number, b: Building, haze: (c: strin
   const roof = rng.next();
   if (roof < 0.3) {
     const sh = h * rng.range(0.12, 0.22);
-    t.box(x, h, z, w * 0.66, sh, dd * 0.66, wall, undefined, 0);
+    t.box(x, h, z, w * 0.66, sh - 0.01, dd * 0.66, wall, undefined, 0);
     t.box(x, h + sh - 0.4, z, w * 0.66 + 0.3, 0.4, dd * 0.66 + 0.3, trim, undefined, 0);
   } else if (roof < 0.65) {
     t.box(x + w * rng.range(-0.2, 0.2), h, z + dd * rng.range(-0.2, 0.2), w * 0.36, rng.range(1.5, 3.5), dd * 0.36, haze('#b7bcc2'), undefined, 0);

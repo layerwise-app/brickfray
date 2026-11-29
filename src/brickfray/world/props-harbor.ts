@@ -101,8 +101,9 @@ export const CONTAINER: Element<ContainerParams> = {
     t.box(-L / 2 + 0.02, 0.18, 0, 0.04, H - 0.34, W - 0.3, c, 'metal', 0);
     t.box(L / 2, 0.18, 0, 0.05, H - 0.34, 0.03, frame, 'metal', 0);
     for (const k of [-0.75, -0.35, 0.35, 0.75]) {
-      t.cyl(L / 2 + 0.05, 0.2, k, 0.025, H - 0.4, '#b7bcc2', 'chrome');
-      if (d.detail >= 2) t.box(L / 2 + 0.08, 1.1, k + 0.08, 0.04, 0.05, 0.18, '#545c63', 'metal', 0);
+      // Locking bars against the doors, their handles on the bars.
+      t.cyl(L / 2 + 0.025, 0.2, k, 0.025, H - 0.4, '#b7bcc2', 'chrome');
+      if (d.detail >= 2) t.box(L / 2 + 0.05, 1.1, k + 0.08, 0.04, 0.05, 0.18, '#545c63', 'metal', 0);
     }
   }
 };
@@ -176,17 +177,18 @@ export const PALLET: Element<At & { load?: 'sacks' | 'boxes' }> = {
     const t = pen(d, p);
     t.box(0, 0, 0, 1.2, 0.1, 0.8, '#a67c52', undefined, 0.01);
     if (d.detail > 0) for (const z of [-0.3, -0.1, 0.1, 0.3]) t.box(0, 0.1, z, 1.2, 0.04, 0.16, '#b98a5a', undefined, 0.005);
+    const top = d.detail > 0 ? 0.14 : 0.1;
     if (p.load === 'sacks') {
       for (let i = 0; i < (d.detail === 0 ? 2 : 5); i++) {
         const x = i < 3 ? -0.36 + i * 0.36 : -0.18 + (i - 3) * 0.36;
-        const y = i < 3 ? 0.32 : 0.62;
+        const y = i < 3 ? top + 0.15 : top + 0.43;
         t.ball(x, y, 0, 0.26, i % 2 ? '#e3d3a8' : '#d4c08f', [0.75, 0.62, 1.25]);
       }
     } else if (p.load === 'boxes') {
-      t.box(-0.28, 0.14, 0, 0.56, 0.38, 0.74, '#c9a26e', undefined, 0.01);
-      t.box(0.3, 0.14, 0, 0.56, 0.38, 0.74, '#d6b07a', undefined, 0.01);
-      t.box(0, 0.52, 0, 0.6, 0.36, 0.6, '#c9a26e', undefined, 0.01);
-      if (d.detail > 0) t.box(0, 0.88, 0, 0.62, 0.02, 0.1, '#e7e1d2', undefined, 0);
+      t.box(-0.28, top, 0, 0.56, 0.38, 0.74, '#c9a26e', undefined, 0.01);
+      t.box(0.3, top, 0, 0.56, 0.38, 0.74, '#d6b07a', undefined, 0.01);
+      t.box(0, top + 0.38, 0, 0.6, 0.36, 0.6, '#c9a26e', undefined, 0.01);
+      if (d.detail > 0) t.box(0, top + 0.74, 0, 0.62, 0.02, 0.1, '#e7e1d2', undefined, 0);
     }
   }
 };

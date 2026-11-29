@@ -59,7 +59,7 @@ function hearthColumn(d: Drawer) {
     t.box(0, 0, 0.01, 1.6, 1.2, 0.05, '#231c18', undefined, 0);
     for (const s of [-1, 1]) t.box(s * 0.96, 0, 0.08, 0.32, 1.32, 0.2, DRESSED, undefined, 0.03);
     t.box(0, 1.2, 0.1, 2.4, 0.26, 0.26, DRESSED, undefined, 0.03);
-    t.cylX(-0.55, 0.14, 0.2, 0.1, 1.1, '#5e3f27', undefined, 0.02);
+    t.cylX(0, 0.14, 0.2, 0.1, 1.1, '#5e3f27', undefined, 0.02);
     d.anim.flame(f.p(0, 0.32, 0.26));
     const [x, , z] = f.p(0, 0, 1.2);
     d.anim.pools.add(x, z, 0.006, 2.4, '#ffb060', 0.45);

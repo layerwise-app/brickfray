@@ -168,7 +168,8 @@ export function campCliffs(d: Drawer) {
     if (d.detail > 0) t.box(x + 1.6, y + 0.01, -8, 2.4, 0.02, 102 - k * 8, mix('#9fc8c0', HAZE, f + 0.1), 'glass', 0);
   }
   for (let k = 0; k < 6; k++) t.box(X + 8 + k * 3.2, -2.0 + 0.01, (k - 2.5) * 14, 2.8, 0.3, 12, mix('#8fb86a', HAZE, 0.2), undefined, 0);
-  stupa(t, back + 4 + steps * 5.6 + 8, top + steps * 1.6 - 0.1, -10, 1.1);
+  // On the last terrace (its top is 2 cm over its step height).
+  stupa(t, back + 4 + steps * 5.6 + 8, top + (steps - 1) * 1.6 + 0.02, -10, 1.1);
 }
 
 /**
@@ -191,7 +192,13 @@ export function outcrops(d: Drawer) {
     }
     const i = tiers * 0.9 - 0.9;
     slab(d, [x0 + i + 0.2, top - 0.02, z0 + i + 0.2], [x1 - i - 0.2, top + 0.22, z1 - i - 0.2], MOSS);
-    if (d.detail > 0 && x1 - x0 > 4 && z1 - z0 > 4) jungleTree(t, d, rng, (x0 + x1) / 2 + rng.range(-1, 1), top + 0.2, (z0 + z1) / 2 + rng.range(-1, 1), rng.range(0.6, 0.9));
+    if (d.detail > 0 && x1 - x0 > 4 && z1 - z0 > 4) {
+      // The trunk stands on the moss: the offset is clamped to it.
+      const clampTo = (v: number, a: number, b: number) => Math.min(Math.max(v, a + 0.2 + i + 0.35), b - 0.2 - i - 0.35);
+      const tx = clampTo((x0 + x1) / 2 + rng.range(-1, 1), x0, x1);
+      const tz = clampTo((z0 + z1) / 2 + rng.range(-1, 1), z0, z1);
+      jungleTree(t, d, rng, tx, top + 0.2, tz, rng.range(0.6, 0.9));
+    }
   };
   for (const s of [-1, 1]) {
     // Corners: the gorge corner drops toward the gorge water, the river corner to the river.

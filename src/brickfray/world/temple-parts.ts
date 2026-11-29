@@ -193,14 +193,22 @@ function rock(d: Drawer, q: Piece, e: Exposure) {
         const h = k === layers - 1 ? y1 - y : rng.range(1.2, 2.6);
         const out = rng.range(-0.4, 0.02);
         const top = Math.min(y1 + 0.3, y + h + rng.range(-0.2, 0.3));
-        put(alongX, face, sign, a + 0.03, w - 0.06, y, top, out, 0.8, rng.pick(ROCK));
+        // Alternate layers stop 2 cm apart at the column's ends: their end faces overlap where the layers do.
+        put(alongX, face, sign, a + 0.03 + (k % 2) * 0.02, w - 0.06 - (k % 2) * 0.04, y, top, out, 0.8, rng.pick(ROCK));
         if (d.detail > 0 && k > 0 && out < last - 0.12) put(alongX, face, sign, a + 0.1, w - 0.2, y - 0.06, y + 0.1, last - 0.02, 0.4, C.moss);
         last = out;
         y += h;
       }
+      // Vines reach 0.8 m in, so they meet the rock even where a layer stands back.
       if (d.detail > 0 && y1 - y0 > 5 && rng.chance(0.35)) {
         const v = a + rng.range(0.2, Math.max(0.2, w - 0.9));
-        for (let k = 0; k < 3; k++) put(alongX, face, sign, v + k * 0.26, rng.range(0.12, 0.2), y1 - rng.range(1.0, 3.2), y1 + 0.1, 0.04, 0.2, k % 2 ? VINE : shade(VINE, -0.12));
+        // Not within 0.8 m of the face's ends, where the corner leaves them nothing to hang on.
+        const clear = v > a0 + 0.8 && v + 0.72 < a1 - 0.8;
+        for (let k = 0; k < 3; k++) {
+          const vw = rng.range(0.12, 0.2);
+          const vy = y1 - rng.range(1.0, 3.2);
+          if (clear) put(alongX, face, sign, v + k * 0.26, vw, vy, y1 + 0.1, 0.04, 0.8, k % 2 ? VINE : shade(VINE, -0.12));
+        }
       }
       a += w;
     }
@@ -294,7 +302,7 @@ const DRAW: Record<Kind, (d: Drawer, q: Piece, e: Exposure) => void> = {
   statue: (d, q) => (Math.abs(q.min[2]) < 3 ? greatStatue(d, q) : guardians(d, q)),
   dais: (d, q, e) => {
     stone(d, q, e, SANDSTONE, false);
-    slab(d, [q.min[0] - 0.04, q.max[1] - 0.1, q.min[2] - 0.04], [q.max[0] + 0.04, q.max[1], q.max[2] + 0.04], C.gold, 'metal');
+    slab(d, [q.min[0] - 0.04, q.max[1] - 0.1, q.min[2] - 0.04], [q.max[0] + 0.04, q.max[1] + 0.01, q.max[2] + 0.04], C.gold, 'metal');
   },
   burner: (d, q) => burner(d, q),
   stele: (d, q) => stele(d, q, q.tag === 'strip'),

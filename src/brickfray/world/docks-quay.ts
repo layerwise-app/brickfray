@@ -19,7 +19,7 @@ const FENDERS: Element<{ x0: number; x1: number; z: number }> = {
   draw(d, p) {
     if (d.detail === 0) return;
     const t = new Pen(d, new Frame(0, 0, 0));
-    for (let x = p.x0; x <= p.x1 + 0.01; x += 4.0) t.ringUp(x, -0.45, p.z + 0.16, 0.32, 0.12, '#1b1f23');
+    for (let x = p.x0; x <= p.x1 + 0.01; x += 4.0) t.ringUp(x, -0.45, p.z - 0.02, 0.32, 0.12, '#1b1f23');
   }
 };
 

@@ -51,7 +51,7 @@ export const BALCONY: Element<{ s: -1 | 1; wall: string }> = {
     t.span(xa - 0.02, B.y + B.parapet - 0.06, Z1 - 0.15, xb + 0.02, B.y + B.parapet, Z1 + 0.02, '#e9e6dc', 'metal', 0);
     t.span(xa, B.y + 0.45, Z1 - 0.005, xb, B.y + 0.6, Z1 + 0.005, team, undefined, 0);
     const posts = Math.round((xb - xa) / (d.detail > 0 ? 1.1 : 2.2));
-    for (let i = 0; i <= posts; i++) t.box(xa + ((xb - xa) * i) / posts, B.y + B.parapet, Z1 - 0.06, 0.05, RAIL, 0.05, '#545c63', 'metal', 0);
+    for (let i = 0; i <= posts; i++) t.box(xa + ((xb - xa) * i) / posts, B.y + B.parapet, Z1 - 0.06, 0.05, RAIL - 0.01, 0.05, '#545c63', 'metal', 0);
     t.span(xa, B.y + B.parapet + RAIL - 0.05, Z1 - 0.09, xb, B.y + B.parapet + RAIL, Z1 - 0.03, '#f6c624', 'metal', 0);
     // Cantilever brackets from the stack (above head height: the strip under the walkway stays open).
     const n = Math.round((xb - xa) / 2.2);

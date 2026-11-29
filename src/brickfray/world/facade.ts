@@ -153,12 +153,12 @@ function drawHole(t: Pen, d: Drawer, p: HoleParams, h: Hole, rng: Rng) {
     t.box(c, h.y0 - 0.16, 0.12, w + 0.3, PLATE, 0.36, shade(p.trim, -0.1), undefined, 0.01);
   } else {
     windowInside(t, d, h, rng);
-    t.box(c, h.y0, 0.016, w, hh, 0.004, GLASS, 'glass', 0);
+    t.box(c, h.y0 + IN, 0.016, w - 2 * IN, hh - 2 * IN, 0.004, GLASS, 'glass', 0);
   }
   t.frame(c, h.y0, -0.02, w, hh, 0.08, 0.1, frame);
   if (h.kind !== 'door') {
-    t.box(c, h.y0, 0.012, 0.05, hh, 0.03, frame, undefined, 0);
-    if (h.kind === 'window' && d.detail >= 2) t.box(c, h.y0 + hh * 0.62, 0.012, w, 0.05, 0.03, frame, undefined, 0);
+    t.box(c, h.y0 + IN, 0.012, 0.05, hh - 2 * IN, 0.03, frame, undefined, 0);
+    if (h.kind === 'window' && d.detail >= 2) t.box(c, h.y0 + hh * 0.62, 0.012, w - 2 * IN, 0.05, 0.03, frame, undefined, 0);
     t.box(c, h.y0 - 0.1, 0.06, w + 0.24, 0.1, 0.18, shade(p.trim, -0.08), undefined, 0.015);
   }
   if (h.kind === 'window') {
@@ -201,15 +201,17 @@ function flatHole(t: Pen, p: HoleParams, h: Hole) {
   const c = (h.u0 + h.u1) / 2;
   if (h.kind === 'door') t.box(c, h.y0, 0.01, w - 0.06, hh - 0.03, 0.04, p.shop?.door ?? '#6e4a2f', undefined, 0);
   else {
-    t.box(c, h.y0, 0.01, w, hh, 0.04, '#2c3c4a', undefined, 0);
-    t.box(c, h.y1 - hh * 0.22, 0.032, w, hh * 0.22, 0.004, '#4f6476', undefined, 0);
-    t.box(c, h.y0, 0.045, 0.05, hh, 0.02, p.trim, undefined, 0);
+    t.box(c, h.y0 + IN, 0.01, w - 2 * IN, hh - 2 * IN, 0.04, '#2c3c4a', undefined, 0);
+    t.box(c, h.y1 - hh * 0.22, 0.032, w - 2 * IN, hh * 0.22 - IN, 0.004, '#4f6476', undefined, 0);
+    t.box(c, h.y0 + IN, 0.045, 0.05, hh - 2 * IN, 0.02, p.trim, undefined, 0);
     t.box(c, h.y0 - 0.08, 0.06, w + 0.2, 0.08, 0.14, shade(p.trim, -0.08), undefined, 0);
   }
   t.frame(c, h.y0, 0.03, w, hh, 0.08, 0.06, p.trim);
 }
 
 const GLASS = '#8fb9cf';
+/** What fills an opening stops this short of the frame's outer edges, so their faces never share a plane. */
+const IN = 0.01;
 const CURTAINS = ['#f3e6b8', '#c8231b', '#2f6a8a', '#e8b84a', '#f2f2ee', '#7a9a4a'] as const;
 
 /** A room seen through the glass: dark inside with a lit ceiling band, then drapes, a blind or shop goods. */
@@ -217,8 +219,8 @@ function windowInside(t: Pen, d: Drawer, h: Hole, rng: Rng) {
   const w = h.u1 - h.u0;
   const hh = h.y1 - h.y0;
   const c = (h.u0 + h.u1) / 2;
-  t.box(c, h.y0, -0.006, w, hh, 0.016, '#23303b', undefined, 0);
-  t.box(c, h.y1 - hh * 0.2, 0.0, w, hh * 0.2, 0.006, '#3b4f60', undefined, 0);
+  t.box(c, h.y0 + IN, -0.006, w - 2 * IN, hh - 2 * IN, 0.016, '#23303b', undefined, 0);
+  t.box(c, h.y1 - hh * 0.2, 0.0, w - 2 * IN, hh * 0.2 - IN, 0.006, '#3b4f60', undefined, 0);
   if (h.kind === 'shop') {
     for (const y of [0.3, 0.78]) {
       t.box(c, h.y0 + y, 0.002, w - 0.06, 0.03, 0.01, '#d8cfbf', undefined, 0);
@@ -230,12 +232,12 @@ function windowInside(t: Pen, d: Drawer, h: Hole, rng: Rng) {
   const cloth = rng.pick(CURTAINS);
   if (look < 0.55) {
     const drape = w * rng.range(0.2, 0.3);
-    for (const s of [-1, 1]) t.box(c + s * (w - drape) / 2, h.y0 + 0.02, 0.006, drape, hh - 0.04, 0.006, cloth, undefined, 0);
-    if (d.detail >= 2) t.box(c, h.y1 - 0.16, 0.009, w, 0.14, 0.006, shade(cloth, -0.12), undefined, 0);
+    for (const s of [-1, 1]) t.box(c + s * (w - 2 * IN - drape) / 2, h.y0 + 0.02, 0.006, drape, hh - 0.04, 0.006, cloth, undefined, 0);
+    if (d.detail >= 2) t.box(c, h.y1 - 0.16, 0.009, w - 2 * IN, 0.14, 0.006, shade(cloth, -0.12), undefined, 0);
   } else if (look < 0.85) {
     const down = hh * rng.range(0.3, 0.65);
-    t.box(c, h.y1 - down, 0.006, w - 0.04, down, 0.006, '#e9e2d0', undefined, 0);
-    t.box(c, h.y1 - down - 0.03, 0.009, w - 0.04, 0.03, 0.008, '#b8ad96', undefined, 0);
+    t.box(c, h.y1 - IN - down, 0.006, w - 0.04, down, 0.006, '#e9e2d0', undefined, 0);
+    t.box(c, h.y1 - IN - down - 0.03, 0.009, w - 0.04, 0.03, 0.008, '#b8ad96', undefined, 0);
   }
 }
 
@@ -247,7 +249,7 @@ function drawShop(t: Pen, d: Drawer, p: BuildingParams, length: number) {
   for (let i = 0; i < stripes; i++) {
     const color = d.detail === 0 ? shop.awning[0] : shop.awning[i % 2];
     t.prism('awn', [[0, 3.2], [1.2, 2.78], [1.2, 2.72], [0, 3.12]], sw, a.u0 + sw * (i + 0.5), 0, 0, color!);
-    if (d.detail > 0) t.box(a.u0 + sw * (i + 0.5), 2.5, 1.18, sw - 0.01, 0.24, 0.04, shop.awning[(i + 1) % 2]!, undefined, 0.01);
+    if (d.detail > 0) t.box(a.u0 + sw * (i + 0.5), 2.5, 1.19, sw - 0.01, 0.24, 0.04, shop.awning[(i + 1) % 2]!, undefined, 0.01);
   }
   const sx = length / 2;
   t.box(sx, 3.28, 0.06, Math.min(4.0, length - 1.2), 0.62, 0.12, shop.sign, undefined, 0.03);

@@ -46,10 +46,11 @@ export function tiledRoof(d: Drawer, x0: number, z0: number, x1: number, z1: num
       const ya = ye + (yr - ye) * u0 * u0 * 0.35 + (yr - ye) * u0 * 0.65 + (i === 0 ? 0.12 : 0);
       const yb = ye + (yr - ye) * u1 * u1 * 0.35 + (yr - ye) * u1 * 0.65;
       const c = i % 2 ? s.tile : shade(s.tile, -0.06);
-      t.prism(`course:${za.toFixed(2)}:${zb.toFixed(2)}:${ya.toFixed(2)}:${yb.toFixed(2)}`, [[za, ya - 0.14], [zb, yb - 0.14], [zb, yb + 0.06], [za, ya + 0.06]].map(([a, b]) => [a!, b!] as [number, number]).sort((p, q) => Math.atan2(p[1] - (ya + yb) / 2, p[0] - (za + zb) / 2) - Math.atan2(q[1] - (ya + yb) / 2, q[0] - (za + zb) / 2)), len + 0.5, 0, 0, 0, c);
+      t.prism(`course:${za.toFixed(2)}:${zb.toFixed(2)}:${ya.toFixed(2)}:${yb.toFixed(2)}`, [[za, ya - 0.14], [zb, yb - 0.14], [zb, yb + 0.06], [za, ya + 0.06]].map(([a, b]) => [a!, b!] as [number, number]).sort((p, q) => Math.atan2(p[1] - (ya + yb) / 2, p[0] - (za + zb) / 2) - Math.atan2(q[1] - (ya + yb) / 2, q[0] - (za + zb) / 2)), len + 0.5 + (i % 2) * 0.06, 0, 0, 0, c);
     }
     if (d.detail > 0) {
-      const ra: [number, number] = [ze + over, ye + 0.16];
+      // Rolls and courses overlap: odd courses run 3 cm further at the gables, rolls stop short of the eave.
+      const ra: [number, number] = [ze + over - Math.sign(ze) * 0.03, ye + 0.16];
       const rb: [number, number] = [zr, yr + 0.08];
       const n = Math.floor(len / 0.56);
       const prof: [number, number][] = [[ra[0], ra[1] - 0.06], [rb[0], rb[1] - 0.06], [rb[0], rb[1] + 0.06], [ra[0], ra[1] + 0.06]];
@@ -95,7 +96,8 @@ export function pavilionRoof(d: Drawer, x: number, y: number, z: number, w: numb
 
 /** Lacquered clerestory band under a raised roof: red panels between gold-capped posts, lattice where detail allows. */
 export function clerestory(d: Drawer, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) {
-  slab(d, [x0, y0, z0], [x1, y1, z1], '#9c3326');
+  // The band stops a centimetre under its gold cap (their tops would z-fight); the flat tier has no cap.
+  slab(d, [x0, y0, z0], [x1, d.detail === 0 ? y1 : y1 - 0.01, z1], '#9c3326');
   if (d.detail === 0) return;
   const alongX = x1 - x0 > z1 - z0;
   const len = alongX ? x1 - x0 : z1 - z0;

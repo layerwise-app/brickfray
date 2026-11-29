@@ -113,5 +113,6 @@ function drawPiece(d: Drawer, q: Piece, all: Piece[]) {
   const high = e.top && !q.walk && q.max[1] >= 6.0;
   const top = q.kind === 'deck' || q.walk ? 'tiles' : e.top && !high ? (q.max[1] <= 2.5 ? 'studs' : 'tiles') : 'none';
   drawBlock(d, { min: q.min, max: q.max, surface: 'stone', style, faces: e.faces, top, topColor: q.kind === 'deck' ? '#b98a5a' : q.walk ? WALK_TILE : '#b8b1a3' });
-  if (high) slab(d, [q.min[0], q.max[1], q.min[2]], [q.max[0], q.max[1] + 0.012, q.max[2]], '#b8b1a3');
+  // Inset a centimetre: merlons and trims stand flush with the piece's faces.
+  if (high) slab(d, [q.min[0] + 0.01, q.max[1], q.min[2] + 0.01], [q.max[0] - 0.01, q.max[1] + 0.012, q.max[2] - 0.01], '#b8b1a3');
 }

@@ -19,7 +19,8 @@ export function townHall(d: Drawer) {
   const { x0: hx0, x1: hx1, z0, z1, top, door, doorTop, shaft, belfryTop } = TOWER;
   const style = { ...STONE, colors: ['#efe5cf', '#e3d6bc', '#f5eedc'] };
   const W = new Pen(d, WORLD);
-  for (const [a, b, c, e] of [[hx0, z0, hx1, z0 + 0.3], [hx0, z1 - 0.3, hx1, z1], [hx0, z0, hx0 + 0.3, z1], [hx1 - 0.3, z0, hx1, z1]] as const) W.span(a, top, b, c, top + 0.9, e, '#e3d6bc', undefined, 0.03);
+  const o = 0.02;
+  for (const [a, b, c, e] of [[hx0 - o, z0 - o, hx1 + o, z0 + 0.3], [hx0 - o, z1 - 0.3, hx1 + o, z1 + o], [hx0 - o, z0 - o, hx0 + 0.3, z1 + o], [hx1 - 0.3, z0 - o, hx1 + o, z1 + o]] as const) W.span(a, top, b, c, top + 0.9, e, '#e3d6bc', undefined, 0.03);
   W.span(hx0 + 0.3, top, z0 + 0.3, hx1 - 0.3, top + 0.08, z1 - 0.3, '#8a8f94');
   const north = new Pen(d, faceFrame('n', hx0, z0, hx1, z1).f);
   north.frame((hx1 - hx0) / 2, 0, 0.02, 2 * door + 0.4, doorTop + 0.3, 0.3, 0.16, '#c9b48a');
@@ -52,6 +53,7 @@ export function townHall(d: Drawer) {
   for (const sx of [shaft.x0 + 0.35, shaft.x1 - 0.35]) for (const sz of [shaft.z0 + 0.35, shaft.z1 - 0.35]) W.span(sx - 0.35, bell, sz - 0.35, sx + 0.35, belfryTop, sz + 0.35, '#e3d6bc', undefined, 0.03);
   W.span(shaft.x0 - 0.15, belfryTop, shaft.z0 - 0.15, shaft.x1 + 0.15, belfryTop + 0.3, shaft.z1 + 0.15, '#c9b48a', undefined, 0.03);
   W.box(tx, bell + 0.1, tz, 1.1, 1.1, 1.1, '#c99a3e', 'chrome', 0.1);
+  W.box(tx, bell + 1.2, tz, 0.12, belfryTop - bell - 1.2, 0.12, IRON, 'metal', 0);
   W.cone(tx, belfryTop + 0.3, tz, Math.min(hw, hd) * 1.25, 0.08, 4.6, '#4f9a8a', undefined, 4, Math.PI / 4);
   W.ball(tx, belfryTop + 5.0, tz, 0.24, '#c99a3e', undefined, 0, 1, 'chrome');
   d.anim.flag([hx1 - 0.8, top + 0.9, z1 - 1.2], 0, 1.6, 1.0, ['#c8231b', '#f2f2ee', '#c8231b'], false, 'bands');
@@ -85,7 +87,7 @@ export function well(d: Drawer, p: Piece) {
   t.cyl(0, 1.0, 0, r + 0.05, 0.1, '#e3d6bc', undefined, 0.03);
   for (const s of [-1, 1]) t.box(s * (r - 0.12), 1.1, 0, 0.16, h - 1.5, 0.16, WOOD, undefined, 0.01);
   t.box(0, h - 0.5, 0, len + 0.2, 0.12, wid * 0.4, WOOD, undefined, 0.01);
-  t.prism('well-roof', [[-wid / 2 - 0.2, 0], [wid / 2 + 0.2, 0], [0, 0.42]], len + 0.3, 0, h - 0.42, 0, '#a8321f', undefined, 0);
+  t.prism(`plaza-well-roof:${wid}`, [[-wid / 2 - 0.2, 0], [wid / 2 + 0.2, 0], [0, 0.42]], len + 0.3, 0, h - 0.42, 0, '#a8321f', undefined, 0);
   t.box(0, 1.4, 0, 0.02, h - 1.9, 0.02, '#e3d6bc', undefined, 0);
   t.cyl(0, 1.25, 0, 0.16, 0.24, IRON, 'metal');
 }
@@ -175,9 +177,11 @@ export function fountainColumn(d: Drawer, p: Piece) {
   const cz = (p.min[2] + p.max[2]) / 2;
   const W = new Pen(d, WORLD);
   const half = Math.min(p.max[0] - p.min[0], p.max[2] - p.min[2]) / 2;
-  W.cyl(cx, p.min[1], cz, 0.36, p.max[1] - p.min[1], '#e3d6bc', undefined, 0.04);
+  // The column and drum stand on the lowest bowl (1.1 m), below the collider's foot.
+  const foot = Math.min(p.min[1], 1.1);
+  W.cyl(cx, foot, cz, 0.36, p.max[1] - foot, '#e3d6bc', undefined, 0.04);
   // A stone drum and the lowest bowl fill the collider's width, so a player wading in stops at the stone.
-  W.cyl(cx, p.min[1], cz, half - 0.05, 0.9, '#e3d6bc', undefined, 0.05);
+  W.cyl(cx, foot, cz, half - 0.05, p.min[1] + 0.9 - foot, '#e3d6bc', undefined, 0.05);
   for (const [y, r] of [[1.1, half], [1.9, 0.7], [2.5, 0.42]] as const) {
     W.cyl(cx, y, cz, r, 0.16, '#efe5cf', undefined, 0.05);
     W.cyl(cx, y + 0.12, cz, r - 0.08, 0.05, '#7fc8e8', 'glass');
@@ -220,7 +224,7 @@ export function canalBed(d: Drawer, p: Piece) {
   const W = new Pen(d, WORLD);
   for (const z of [z0, z1]) W.span(x0, top - 0.02, z - 0.2, x1, top + 0.02, z + 0.2, '#c9c6bd');
   if (d.detail === 0) return;
-  for (let x = x0 + 3.2; x < x1 - 1; x += 6.4) for (const z of [z0 + 0.05, z1 - 0.05]) W.ringUp(x, -0.4, z, 0.14, 0.03, IRON, 'metal');
+  for (let x = x0 + 3.2; x < x1 - 1; x += 6.4) for (const z of [z0 - 0.01, z1 - 0.05]) W.ringUp(x, -0.4, z, 0.14, 0.03, IRON, 'metal');
 }
 
 /** Lock gates under the footbridge (its deck runs down to the bed) and a stone road bridge. */
@@ -262,7 +266,7 @@ export function hallRoof(d: Drawer, p: Piece) {
 export function hallGables(d: Drawer, x0: number, x1: number, z: number, out: 1 | -1, top: number) {
   const f = new Frame((x0 + x1) / 2, 0, z, out > 0 ? 0 : 2);
   const t = new Pen(d, f);
-  t.ringUp(0, top - 2.2, 0.06, 1.0, 0.16, '#e3d6bc');
+  t.ringUp(0, top - 2.2, -0.02, 1.0, 0.16, '#e3d6bc');
   t.cylZ(0, top - 2.2, 0.03, 0.95, 0.04, '#2c3c4a', 'glass');
   t.box(0, top - 0.6, 0.06, 2.6, 0.5, 0.1, '#e3d6bc', undefined, 0.02);
 }

@@ -161,12 +161,13 @@ function clock(t: Pen, p: CustomsParams, c: { face: Face; at: number }, detail: 
   const y = STOREY + 1.6;
   panel(t, p, face, u, STOREY + 0.3, 3.0, 2.8, 0.08, TRIM);
   const o = onFace(p, face, u, 0.12);
+  // Cylinders are centred on their position: the rim's back lies on the wall (0.12 out, 0.12 deep).
   if (o.alongX) {
-    t.cylZ(o.x, y, o.z, 1.15, 0.12, '#2f363d');
-    t.cylZ(o.x, y, o.z + o.sign * 0.04, 1.0, 0.12, '#f7f3e8');
+    t.cylZ(o.x, y, o.z - o.sign * 0.06, 1.15, 0.12, '#2f363d');
+    t.cylZ(o.x, y, o.z - o.sign * 0.02, 1.0, 0.12, '#f7f3e8');
   } else {
-    t.cylX(o.x - 0.06, y, o.z, 1.15, 0.12, '#2f363d');
-    t.cylX(o.x - 0.06 + o.sign * 0.04, y, o.z, 1.0, 0.12, '#f7f3e8');
+    t.cylX(o.x - o.sign * 0.06, y, o.z, 1.15, 0.12, '#2f363d');
+    t.cylX(o.x - o.sign * 0.02, y, o.z, 1.0, 0.12, '#f7f3e8');
   }
   if (detail === 0) return;
   const hand = (angle: number, len: number) => {

@@ -23,11 +23,12 @@ export function naveCeiling(d: Drawer) {
   const t = new Pen(d, new Frame(0, 0, 0));
   const rows = [-X, -X / 2, 0, X / 2, X];
   for (const x of rows) {
-    t.box(x, y - 0.42, 0, 0.36, 0.42, T.hallZ * 2, GREEN, undefined, 0.02);
+    t.box(x, y - 0.42, 0, 0.36, 0.41, T.hallZ * 2, GREEN, undefined, 0.02);
     if (d.detail > 0) for (const s of [-1, 1]) t.box(x + s * 0.17, y - 0.44, 0, 0.04, 0.06, T.hallZ * 2, GOLD, 'metal', 0);
   }
   for (const z of BAYS) {
-    t.box(0, y - 0.66, z, X * 2 + 0.4, 0.66, 0.44, RED, undefined, 0.03);
+    // Beams stop under the ceiling at different heights: tops sharing its plane would z-fight.
+    t.box(0, y - 0.66, z, X * 2 + 0.4, 0.655, 0.44, RED, undefined, 0.03);
     if (d.detail > 0) {
       t.box(0, y - 0.7, z, X * 2 + 0.3, 0.06, 0.3, GOLD, 'metal', 0);
       for (const s of [-1, 1]) t.box(0, y - 0.42, z + s * 0.23, X * 2 + 0.3, 0.12, 0.03, GREEN, undefined, 0);
@@ -102,8 +103,8 @@ export function board(d: Drawer, q: Piece) {
     slab(d, [fx, y0 + 0.24, z0 + 0.2], [fx + 0.02, y1 - 0.24, z1 - 0.2], look.ground);
     if (d.detail === 0) continue;
     for (const y of [y0 + 0.36, y1 - 0.42]) slab(d, [fx - s * 0.005, y, z0 + 0.3], [fx + 0.02 - s * 0.005, y + 0.06, z1 - 0.3], GOLD, 'metal');
-    t.cylX(s < 0 ? x0 - 0.05 : x1, (y0 + y1) / 2, cz, Math.min(0.9, len * 0.24), 0.05, GOLD, 'metal');
-    t.cylX(s < 0 ? x0 - 0.07 : x1 + 0.02, (y0 + y1) / 2, cz, Math.min(0.5, len * 0.13), 0.05, look.motif);
+    t.cylX(s < 0 ? x0 - 0.045 : x1 + 0.045, (y0 + y1) / 2, cz, Math.min(0.9, len * 0.24), 0.05, GOLD, 'metal');
+    t.cylX(s < 0 ? x0 - 0.065 : x1 + 0.065, (y0 + y1) / 2, cz, Math.min(0.5, len * 0.13), 0.05, look.motif);
     for (let k = 0; k < 8; k++) {
       const a = (k / 8) * Math.PI * 2;
       const r = Math.min(0.72, len * 0.19);

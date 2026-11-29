@@ -65,7 +65,8 @@ function waters(d: Drawer, t: Pen) {
   d.anim.foam.edge(-X, E, X, E, LEVEL, 0, 1, 0.6);
   // The near bank's features beyond the wall: a landing stage below the town, a shingle spit off the ford, reed beds.
   for (let z = E + 0.6; z < E + 7.2; z += 0.8) t.box(-50, LEVEL + 0.5, z, 4.0, 0.16, 0.7, hz('#8a5f3a', -50, z), undefined, 0);
-  for (const [x, z] of [[-51.8, E + 2], [-48.2, E + 2], [-51.8, E + 6.4], [-48.2, E + 6.4]] as const) t.box(x, LEVEL - 1.2, z, 0.3, 1.86, 0.3, '#5e3f27', undefined, 0);
+  for (const [x, z] of [[-51.8, E + 2], [-48.2, E + 2], [-51.8, E + 6.4], [-48.2, E + 6.4]] as const) t.box(x, LEVEL - 1.2, z, 0.3, 1.85, 0.3, '#5e3f27', undefined, 0);
+  for (const x of [-51.8, -48.2]) t.box(x, LEVEL + 0.36, E + 3.8, 0.22, 0.14, 7.1, '#5e3f27', undefined, 0);
   tile(d, { x0: 4, z0: E, x1: 14, z1: E + 3.2, y: LEVEL + 0.1 }, '#cdbf9a');
   tile(d, { x0: 6, z0: E + 3.2, x1: 11, z1: E + 5.6, y: LEVEL + 0.1 }, '#cdbf9a');
   for (const [x, z] of [[-24, E + 1.2], [-21, E + 2.0], [44, E + 1.0], [47, E + 1.6], [58, E + 1.2]] as const) for (let k = 0; k < 5; k++) t.box(x + k * 0.5, LEVEL, z + (k % 2) * 0.4, 0.12, 1.2 + (k % 3) * 0.2, 0.12, '#7a8a4a', undefined, 0);
@@ -81,10 +82,11 @@ function crag(d: Drawer, t: Pen, rng: Rng) {
   for (let k = 0; k < 7; k++) {
     const rise = rng.range(1.6, 3.2);
     const depth = rng.range(5, 9);
-    for (let x = -96; x < 96; ) {
+    // Ledge tops sit under the terrace grass (they would z-fight with it), neighbours at different heights.
+    for (let x = -96, i = 0; x < 96; i++) {
       const w = rng.range(5, 11);
       const out = rng.range(-3.2, 3.2);
-      t.box(x + w / 2, y - 0.4, z + out - 0.8, w + 0.3, rise + 0.4, 1.6, hz(rng.pick(CRAG), x, z), undefined, 0);
+      t.box(x + w / 2, y - 0.4, z + out - 0.8, w + 0.3, rise + 0.35 - (i % 2) * 0.04, 1.6, hz(rng.pick(CRAG), x, z), undefined, 0);
       x += w;
     }
     y += rise;
@@ -98,7 +100,7 @@ function crag(d: Drawer, t: Pen, rng: Rng) {
   for (const [x, w, h, dz] of [[-54, 7, 2.6, 7], [-38, 5, 1.8, 4], [-20, 9, 3.4, 9], [-2, 6, 2.2, 5], [17, 10, 3.8, 8], [33, 6, 2.0, 5], [51, 8, 3.0, 7], [70, 9, 2.6, 6]] as const) {
     const c = hz(rng.pick(CRAG), x, -E);
     t.box(x, F.street - 0.4, -E - 0.8 - dz / 2, w, h + 0.4, dz, c, undefined, 0);
-    t.box(x + w * 0.2, F.street + h - 0.1, -E - 0.8 - dz * 0.7, w * 0.6, h * 0.6, dz * 0.5, shade(c, -0.05), undefined, 0);
+    t.box(x + w * 0.19, F.street + h - 0.1, -E - 0.8 - dz * 0.7, w * 0.58, h * 0.6, dz * 0.5, shade(c, -0.05), undefined, 0);
   }
   // The broken watchtower on the crag top: a landmark you can see from the whole crag street.
   const [tx, tz] = [-14, z + 6];

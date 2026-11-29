@@ -35,7 +35,7 @@ function bell(d: Drawer, q: Piece) {
   for (const s of [-1, 1]) t.box(s * (L / 2 - 0.2), 0.4, 0, 0.32, h - 0.7, 0.32, TIMBER, undefined, 0.02);
   t.box(0, h - 0.5, 0, L, 0.3, 0.42, east ? BLUE : RED, undefined, 0.02);
   pavilionRoof(d, centre(q)[0], h - 0.2, centre(q)[1], q.max[0] - q.min[0] + 0.3, q.max[2] - q.min[2] + 0.3, east ? ROOF_JADE : ROOF_CLAY, 1);
-  t.cone(0, 0.5, 0, D * 0.45, D * 0.3, h - 1.2, BRONZE, 'metal', 12);
+  t.cone(0, 0.5, 0, D * 0.45, D * 0.3, h - 1.0, BRONZE, 'metal', 12);
   if (d.detail > 0) for (const y of [0.9, 1.6]) t.cyl(0, y, 0, D * 0.44, 0.06, shade(BRONZE, 0.2), 'metal', 0, 12);
 }
 

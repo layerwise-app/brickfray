@@ -71,10 +71,11 @@ export const CONTAINER_BLOCK: Element<ContainerBlockParams> = {
 function containerFace(d: Drawer, t: Pen, p: ContainerBlockParams, face: Face, u: number, size: number, y: number, c: string, doorEnd: boolean) {
   const out = 0.05;
   const rect = (a: number, b: number, y0: number, y1: number, depth: number, color: string, finish: 'metal' | undefined = 'metal') => {
-    if (face === 'n') t.span(p.x0 + u + a, y0, p.z0 - depth, p.x0 + u + b, y1, p.z0, color, finish, 0);
-    else if (face === 's') t.span(p.x0 + u + a, y0, p.z1, p.x0 + u + b, y1, p.z1 + depth, color, finish, 0);
-    else if (face === 'w') t.span(p.x0 - depth, y0, p.z0 + u + a, p.x0, y1, p.z0 + u + b, color, finish, 0);
-    else t.span(p.x1, y0, p.z0 + u + a, p.x1 + depth, y1, p.z0 + u + b, color, finish, 0);
+    // A centimetre into the block, so their backs never share the panels' plane.
+    if (face === 'n') t.span(p.x0 + u + a, y0, p.z0 - depth, p.x0 + u + b, y1, p.z0 + 0.01, color, finish, 0);
+    else if (face === 's') t.span(p.x0 + u + a, y0, p.z1 - 0.01, p.x0 + u + b, y1, p.z1 + depth, color, finish, 0);
+    else if (face === 'w') t.span(p.x0 - depth, y0, p.z0 + u + a, p.x0 + 0.01, y1, p.z0 + u + b, color, finish, 0);
+    else t.span(p.x1 - 0.01, y0, p.z0 + u + a, p.x1 + depth, y1, p.z0 + u + b, color, finish, 0);
   };
   const panel = (a: number, b: number, y0: number, y1: number, color: string) => {
     if (face === 'n') d.siding.box([p.x0 + u + a, y0, p.z0 - out], [p.x0 + u + b, y1, p.z0], color);
@@ -84,8 +85,9 @@ function containerFace(d: Drawer, t: Pen, p: ContainerBlockParams, face: Face, u
   };
   const frame = shade(c, -0.25);
   panel(0.14, size - 0.14, y + 0.16, y + H - 0.14, c);
-  rect(0, size, y, y + 0.16, out + 0.02, frame);
-  rect(0, size, y + H - 0.14, y + H, out + 0.02, frame);
+  // Rails run between the corner posts: ends flush with the posts' would z-fight with them.
+  rect(0.14, size - 0.14, y, y + 0.16, out + 0.02, frame);
+  rect(0.14, size - 0.14, y + H - 0.14, y + H, out + 0.02, frame);
   for (const a of [0, size - 0.14]) rect(a, a + 0.14, y, y + H, out + 0.03, FRAME);
   if (!doorEnd) {
     if (d.detail > 0) rect(size - 1.3, size - 0.55, y + H - 0.8, y + H - 0.4, out + 0.01, '#e9e6dc', undefined);

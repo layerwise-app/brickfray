@@ -43,7 +43,8 @@ function hall(t: Pen, d: Drawer, k: number, r: Piece) {
   }
   const clip: [number, number, number, number] = [x0 + w, za, x1 - w, zb];
   for (let x = x0 + 3.2; x < x1 - 1.6; x += 5.6) for (const z of [za + 2.6, zb - 2.6]) {
-    t.box(x, 4.9 + 0.3, z, 0.03, lo - 5.2, 0.03, '#23282d', undefined, 0);
+    // The cord runs up to the roof: the lamps hang between the trusses.
+    t.box(x, station ? 5.14 : 5.2, z, 0.03, top - (station ? 5.14 : 5.2), 0.03, '#23282d', undefined, 0);
     if (station) t.ball(x, 4.9, z, 0.26, BULB, undefined, 0, 1, 'glow');
     else {
       t.cone(x, 4.9, z, 0.42, 0.1, 0.3, IRON, undefined, d.detail === 0 ? 6 : 10);
@@ -81,7 +82,7 @@ function shop(t: Pen, d: Drawer, k: number, { min, max }: Piece) {
   for (let x = xa + 1.2; x < xb - 0.6; x += 1.6) t.span(x - 0.08, top - 0.22, za, x + 0.08, top, zb, '#a8774a', undefined, 0.01);
   const cx = (xa + xb) / 2;
   const cz = (za + zb) / 2;
-  t.box(cx, top - 0.28, cz, 1.2, 0.06, 0.5, '#e9e6dc', undefined, 0);
-  t.box(cx, top - 0.3, cz, 1.0, 0.02, 0.36, BULB, 'glow', 0);
+  t.box(cx, top - 0.06, cz, 1.2, 0.06, 0.5, '#e9e6dc', undefined, 0);
+  t.box(cx, top - 0.08, cz, 1.0, 0.02, 0.36, BULB, 'glow', 0);
   d.anim.pools.add(cx, cz, 0.012, 3.2, LAMP_LIGHT, 0.16 * k, [xa, za, xb, zb]);
 }

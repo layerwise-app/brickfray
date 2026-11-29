@@ -42,7 +42,7 @@ export function warehouseDressing(p: Plan) {
       t.box(x, 5.4, MID + 3.4, 0.08, 0.8, 1.6, s < 0 ? '#c0392b' : '#2f7fbf', undefined, 0);
     }
     for (const x of [-12, -4, 4, 12]) t.box(x, 5.6, BACK + 0.03, 1.0, 1.4, 0.06, '#1f4f8f', undefined, 0.01);
-    t.box(0, OFFICE.height + 0.2, OFFICE.z1 + 0.03, 2.4, 0.5, 0.06, WHITE, undefined, 0);
+    t.box(0, OFFICE.height - 0.62, OFFICE.z1 + 0.03, 2.4, 0.5, 0.06, WHITE, undefined, 0);
     ceiling(t, d);
     pools(d);
   });

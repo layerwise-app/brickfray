@@ -97,7 +97,7 @@ export const LOG: Element<At & { length?: number }> = {
   draw(d, p) {
     const t = pen(d, p);
     const l = p.length ?? 3.2;
-    t.cylX(-l / 2, 0.45, 0, 0.45, l, WOOD, undefined, 0.04);
+    t.cylX(0, 0.45, 0, 0.45, l, WOOD, undefined, 0.04);
     if (d.detail > 0) {
       t.box(0, 0.78, 0, l * 0.6, 0.16, 0.5, MOSS, undefined, 0.04);
       t.cylX(l / 2 - 0.02, 0.45, 0, 0.36, 0.04, '#c9a27a');
@@ -210,8 +210,8 @@ export const AWNING: Element<At & { color: string }> = {
   draw(d, p) {
     const t = pen(d, p);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) t.cyl(sx * 1.5, 0, sz * 1.1, 0.05, sz < 0 ? 2.5 : 2.2, '#6e4a2f');
-    t.prism('awning', [[-1.25, 2.15], [1.25, 2.45], [1.25, 2.52], [-1.25, 2.22]], 3.3, 0, 0, 0, p.color);
-    if (d.detail > 0) t.prism('awning-hem', [[1.25, 2.3], [1.3, 2.3], [1.3, 2.52], [1.25, 2.52]], 3.3, 0, 0, 0, shade(p.color, -0.25));
+    t.prism('temple-awning', [[-1.25, 2.15], [1.25, 2.45], [1.25, 2.52], [-1.25, 2.22]], 3.3, 0, 0, 0, p.color);
+    if (d.detail > 0) t.prism('temple-awning-hem', [[1.25, 2.3], [1.3, 2.3], [1.3, 2.52], [1.25, 2.52]], 3.3, 0, 0, 0, shade(p.color, -0.25));
     t.box(0, 0.72, 0, 1.6, 0.08, 0.9, WOOD, undefined, 0.02);
     for (const sx of [-1, 1]) t.box(sx * 0.7, 0, 0, 0.08, 0.72, 0.8, shade(WOOD, -0.15), undefined, 0);
     if (d.detail > 0) {

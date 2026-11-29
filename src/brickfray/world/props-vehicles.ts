@@ -100,10 +100,10 @@ export const FORKLIFT: Element<At & { color?: string }> = {
     for (const z of [-0.55, 0.55]) for (const x of [-0.95, 0.5]) t.box(x, 1.0, z, 0.08, 1.12, 0.08, DARK, 'metal', 0.01);
     t.box(-0.22, 2.08, 0, 1.6, 0.07, 1.2, c, undefined, 0.02);
     for (const z of [-0.35, 0.35]) {
-      t.box(0.8, 0.1, z, 0.1, 2.0, 0.1, '#7c8389', 'metal', 0.01);
+      t.box(0.75, 0.1, z, 0.1, 2.0, 0.1, '#7c8389', 'metal', 0.01);
       t.box(1.35, 0.06, z, 1.1, 0.06, 0.14, '#7c8389', 'metal', 0.01);
     }
-    if (d.detail > 0) t.box(0.8, 0.5, 0, 0.08, 0.06, 0.8, '#7c8389', 'metal', 0);
+    if (d.detail > 0) t.box(0.75, 0.5, 0, 0.08, 0.06, 0.8, '#7c8389', 'metal', 0);
     for (const x of [-0.75, 0.45]) for (const z of [-0.55, 0.55]) wheel(t, x, z, 0.28, 0.22);
   }
 };

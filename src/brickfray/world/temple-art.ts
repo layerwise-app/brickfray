@@ -41,7 +41,7 @@ export function greatStatue(d: Drawer, q: Piece) {
   t.box(0, 1.7, 0, W * 0.5, 1.5, W * 0.36, JADE, undefined, 0.12);
   t.box(0, 1.7, W * 0.19, W * 0.42, 0.9, 0.06, GOLD, 'metal', 0);
   for (const s of [-1, 1]) {
-    t.box(s * W * 0.3, 1.9, 0.05, 0.5, 1.1, 0.6, JADE, undefined, 0.1);
+    t.box(s * (W * 0.25 + 0.24), 1.9, 0.05, 0.5, 1.1, 0.6, JADE, undefined, 0.1);
     t.box(s * 0.2, 1.75, W * 0.3, 0.42, 0.3, 0.5, shade(JADE, 0.08), undefined, 0.06);
   }
   t.box(0, 3.2, 0, 0.7, 0.3, 0.6, JADE, undefined, 0.05);
@@ -156,7 +156,7 @@ export function rail(d: Drawer, q: Piece) {
   slab(d, [along ? x0 : x0 + 0.06, h - 0.2, along ? z0 + 0.06 : z0], [along ? x1 : x1 - 0.06, h, along ? z1 - 0.06 : z1], '#d6c69c');
   for (let a = (along ? x0 : z0) + 0.2; a <= (along ? x1 : z1); a += RAIL_POST_STEP) {
     const [x, z] = along ? [a, c] : [c, a];
-    t.box(x, 0.24, z, 0.3, h - 0.24, 0.3, '#c8b98f', undefined, 0.03);
+    t.box(x, 0.24, z, 0.3, h - 0.25, 0.3, '#c8b98f', undefined, 0.03);
     if (d.detail > 0) t.ball(x, h + 0.08, z, 0.1, GOLD, undefined, 0, 1, 'metal');
   }
   slab(d, [along ? x0 : x0 + 0.1, 0.5, along ? z0 + 0.1 : z0], [along ? x1 : x1 - 0.1, 0.62, along ? z1 - 0.1 : z1], '#b8a882');

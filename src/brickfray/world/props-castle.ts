@@ -17,6 +17,8 @@ export const BANNER: Element<At & { colors: string[]; width?: number; height?: n
     const w = p.width ?? 1.2;
     const h = p.height ?? 2.4;
     t.cylX(0, 0, 0.12, 0.04, w + 0.3, IRON, 'metal');
+    // Brackets from the wall to the pole.
+    for (const s of [-1, 1]) t.box(s * (w / 2 + 0.06), -0.03, 0.06, 0.04, 0.06, 0.12, IRON, 'metal', 0);
     for (const s of [-1, 1]) t.ball(s * (w / 2 + 0.17), 0, 0.12, 0.06, '#c99a3e', undefined, 0, 1, 'chrome');
     const f = frameOf(p);
     const [x, y, z] = f.p(-w / 2, -0.02, 0.16);

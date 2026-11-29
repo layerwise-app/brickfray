@@ -22,14 +22,17 @@ export function fortressDressing(p: Plan) {
     const colors = s < 0 ? BLUE : RED;
     // Flags over the keep's corner on each team's side, the gatehouse roof and the town gate towers.
     p.add(FLAGPOLE, { x: s * (F.keep - 0.6), y: 12.0, z: -s * (F.keep - 0.6), colors, height: 4.0, pattern: 'chevron' });
-    p.add(FLAGPOLE, { x: s * Math.abs((GATE.x0 + GATE.x1) / 2), y: s < 0 ? GATE.top : GATE.floor + 3.2, z: s < 0 ? 0 : -6.4, colors, height: 3.2 });
-    for (const z of s < 0 ? [-30.4, 30.4] : [-28.0, 27.2]) p.add(FLAGPOLE, { x: s * (s < 0 ? 35.6 : 36.0), y: 8.0, z, colors, height: 3.2, pattern: 'bands' });
+    // East: the gate room's roof is gone, so the pole stands on its north wall's top.
+    p.add(FLAGPOLE, { x: s * Math.abs((GATE.x0 + GATE.x1) / 2), y: s < 0 ? GATE.top : GATE.floor + 2.412, z: s < 0 ? 0 : -7.6, colors, height: 3.2 });
+    // The broken north-east tower's flag stands on its tallest stump (6.4 m).
+    const towers: [number, number, number][] = s < 0 ? [[35.6, 8.0, -30.4], [35.6, 8.0, 30.4]] : [[34.4, 6.412, -28.0], [36.0, 8.0, 27.2]];
+    for (const [x, y, z] of towers) p.add(FLAGPOLE, { x: s * x, y, z, colors, height: 3.2, pattern: 'bands' });
     // Banners on the barbican's and the palisade's camp faces, so a player knows which camp is whose.
-    for (const z of [-6.4, 6.4]) p.add(BANNER, { x: s * (48.0 + 0.02), y: s < 0 ? 3.2 : 2.0, z, turns: s < 0 ? 3 : 1, colors, width: 1.4, height: 2.6, pattern: 'border' });
+    for (const z of [-6.4, 6.4]) p.add(BANNER, { x: s * 48.0, y: s < 0 ? 3.2 : 2.0, z, turns: s < 0 ? 3 : 1, colors, width: 1.4, height: 2.6, pattern: 'border' });
     // Torches either side of each gate passage, on the yard face and the bailey face.
     for (const z of [-3.4, 3.4]) {
-      p.add(TORCH, { x: s * 36.82, y: 2.6, z, turns: s < 0 ? 3 : 1 });
-      p.add(TORCH, { x: s * 28.78, y: 2.6, z, turns: s < 0 ? 1 : 3 });
+      p.add(TORCH, { x: s * 36.8, y: 2.6, z, turns: s < 0 ? 3 : 1 });
+      p.add(TORCH, { x: s * 28.8, y: 2.6, z, turns: s < 0 ? 1 : 3 });
     }
   }
   p.add(KEEP_CROWN, {});
@@ -104,7 +107,7 @@ const ROOMS: Element<Record<string, never>> = {
     }
     t.box(-32.8, 0.85, 0, 2.2, 0.36, 0.36, PLANK, undefined, 0.06);
     t.box(-32.8, 0, 0, 0.08, 0.85, 0.08, IRON, 'metal', 0);
-    for (const x of [-34.0, -31.6]) t.box(x, 0.85, 0, 0.08, 0.08, 1.2, IRON, 'metal', 0);
+    for (const x of [-33.8, -31.8]) t.box(x, 0.85, 0, 0.08, 0.08, 1.2, IRON, 'metal', 0);
     // Rack of spears and bills against the north wall.
     t.box(-35.8, 0, -3.6, 0.36, 0.12, 4.0, OAK, undefined, 0.02);
     t.box(-35.8, 1.4, -3.6, 0.36, 0.12, 4.0, OAK, undefined, 0.02);
@@ -113,7 +116,7 @@ const ROOMS: Element<Record<string, never>> = {
     for (const [x, z] of [[-35.7, 4.7], [-35.1, 4.7], [-35.4, 5.3]] as const) t.cyl(x, 0, z, 0.28, 1.05, PLANK, undefined, 0.03);
     // East room: the roof's charred beams fallen across the floor, a heap of its slates and stones.
     t.box(33.2, 0, -4.2, 2.4, 0.9, 1.2, '#8f897c', undefined, 0.08);
-    t.box(32.8, 0.6, -4.2, 1.2, 0.3, 0.8, '#7f796d', undefined, 0.06);
+    t.box(32.8, 0.62, -4.2, 1.2, 0.3, 0.8, '#7f796d', undefined, 0.06);
     t.box(32.8, 0, 4.3, 2.4, 0.5, 0.6, '#3b2b20', undefined, 0.04);
   }
 };

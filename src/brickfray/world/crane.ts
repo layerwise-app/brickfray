@@ -128,8 +128,8 @@ function hook(t: Pen, p: CraneParams, detail: number) {
   const [tx, ty, tz] = TIP;
   for (const sx of [-1, 1]) t.beam(tx + sx * 0.15, ty - 0.5, tz, tx + sx * 0.15, y + H + 1.2, tz, 0.04, '#1b1f23', 'metal');
   t.box(tx, y + H + 0.9, tz, 0.7, 0.5, 0.5, YELLOW, 'metal', 0.04);
-  t.box(tx, y + H + 0.1, tz, L - 0.2, 0.2, 2.2, YELLOW, 'metal', 0.02);
-  for (const sx of [-1, 1]) t.beam(tx, y + H + 0.9, tz, tx + sx * (L / 2 - 0.4), y + H + 0.3, tz, 0.05, '#1b1f23', 'metal');
+  t.box(tx, y + H, tz, L - 0.2, 0.2, 2.2, YELLOW, 'metal', 0.02);
+  for (const sx of [-1, 1]) t.beam(tx, y + H + 0.9, tz, tx + sx * (L / 2 - 0.4), y + H + 0.2, tz, 0.05, '#1b1f23', 'metal');
   CONTAINER.draw(t.d, { color: p.loadColor ?? '#2f7fbf', ...stand(p, y, tz) });
 }
 

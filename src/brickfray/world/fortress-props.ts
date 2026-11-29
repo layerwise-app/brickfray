@@ -103,8 +103,8 @@ export function drawProp(d: Drawer, q: Piece) {
     case 'ram': {
       wheels(0.42);
       t.box(0, 0.42, 0, L, 0.16, D - 0.2, DARK, undefined, 0.02);
-      t.cylX(0.2, 0.95, 0, 0.34, L - 0.2, '#6e4a2f');
-      t.cone(L / 2 - 0.05, 0.95, 0, 0.36, 0.2, 0.3, IRON, 'metal', 8);
+      t.cylX(0.2, 0.92, 0, 0.34, L - 0.2, '#6e4a2f');
+      t.cone(L / 2 - 0.05, 0.92, 0, 0.36, 0.2, 0.3, IRON, 'metal', 8);
       for (const x of [-L / 2 + 0.3, L / 2 - 0.3]) for (const z of [-1, 1]) t.box(x, 0.58, z * (D / 2 - 0.2), 0.14, h - 0.78, 0.14, OAK, undefined, 0.01);
       t.prism(`ram-roof:${D}`, [[-D / 2, 0], [D / 2, 0], [0, 0.42]], L, 0, h - 0.42, 0, '#8a5f3a');
       return;
@@ -127,7 +127,7 @@ export function drawProp(d: Drawer, q: Piece) {
     case 'woodpile': {
       t.box(0, 0, 0, L, 0.12, D, DARK, undefined, 0.01);
       const r = 0.16;
-      for (let y = 0.12 + r; y < h - 0.05; y += r * 1.8) {
+      for (let y = 0.12 + r * 0.85; y < h - 0.05; y += r * 1.8) {
         for (let z = -D / 2 + r; z <= D / 2 - r + 0.01; z += r * 2) t.cylX(rng.range(-0.05, 0.05), y, z, r, L - 0.05, rng.pick(['#9a6a3f', '#8a5f3a', '#a67c52']));
       }
       return;
@@ -144,7 +144,7 @@ export function drawProp(d: Drawer, q: Piece) {
       const rows = Math.max(1, Math.round(h / 0.64));
       for (let k = 0; k < rows; k++) {
         const off = k % 2 ? 0.06 : -0.06;
-        t.box(off, (k * h) / rows, 0, L - 0.1, h / rows - 0.02, D - 0.06, shade(rng.pick(STONE), 0.06), undefined, 0.04);
+        t.box(off, (k * h) / rows, 0, L - 0.1, h / rows, D - 0.06, shade(rng.pick(STONE), 0.06), undefined, 0.04);
       }
       if (q.tag === 'stones' && d.detail > 0) t.box(0, h, 0, L * 0.8, 0.06, 0.3, OAK, undefined, 0.01);
       return;
@@ -155,7 +155,7 @@ export function drawProp(d: Drawer, q: Piece) {
         t.box(x, 0.8, 0, 0.3, 0.1, D - 0.2, OAK, undefined, 0.01);
       }
       t.prism(`hull:${D}:${h}`, [[-D / 2, 0], [D / 2, 0], [D / 2 - 0.2, h - 1.2], [0, h - 0.9], [-D / 2 + 0.2, h - 1.2]], L, 0, 0.9, 0, '#4f7a9a');
-      if (d.detail > 0) t.box(0, 0.9, 0, L + 0.04, 0.12, D + 0.04, '#e8d9b0', undefined, 0.01);
+      if (d.detail > 0) t.box(0, 0.92, 0, L + 0.04, 0.12, D + 0.04, '#e8d9b0', undefined, 0.01);
       return;
     }
     case 'barrels': {
@@ -183,13 +183,13 @@ export function drawProp(d: Drawer, q: Piece) {
     case 'millstones': {
       const r = Math.min(L, D) / 2 - 0.08;
       const n = Math.max(1, Math.round(h / 0.32));
-      for (let k = 0; k < n; k++) t.cyl(0, (k * h) / n, 0, r - (k % 2) * 0.04, h / n - 0.02, shade('#a8a294', k % 2 ? -0.06 : 0.02), undefined, 0.04);
+      for (let k = 0; k < n; k++) t.cyl(0, (k * h) / n, 0, r - (k % 2) * 0.04, h / n, shade('#a8a294', k % 2 ? -0.06 : 0.02), undefined, 0.04);
       t.cyl(0, h - 0.01, 0, 0.16, 0.02, '#2a2a2a');
       return;
     }
     case 'timber': {
       const n = Math.max(1, Math.round(h / 0.3));
-      for (let k = 0; k < n; k++) for (let z = -D / 2 + 0.18; z <= D / 2 - 0.17; z += 0.36) t.box(k % 2 ? 0.1 : -0.1, (k * h) / n, z, L - 0.2, h / n - 0.02, 0.32, rng.pick(['#8a5f3a', '#7a5434', '#9a6a3f']), undefined, 0.01);
+      for (let k = 0; k < n; k++) for (let z = -D / 2 + 0.18; z <= D / 2 - 0.17; z += 0.36) t.box(k % 2 ? 0.1 : -0.1, (k * h) / n, z, L - 0.2, h / n, 0.32, rng.pick(['#8a5f3a', '#7a5434', '#9a6a3f']), undefined, 0.01);
       return;
     }
     case 'stall': {

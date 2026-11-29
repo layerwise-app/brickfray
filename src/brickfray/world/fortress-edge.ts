@@ -80,8 +80,8 @@ function paling(d: Drawer, q: Piece) {
     const [x, z] = at(alongX, a, c);
     const ph = h - 0.18 + rng.range(-0.08, 0.06);
     const col = rng.pick(PALE);
-    t.box(x, 0.04, z, alongX ? 0.12 : 0.05, ph, alongX ? 0.05 : 0.12, col, undefined, 0.01);
-    if (d.detail > 0) t.cone(x, 0.04 + ph, z, 0.07, 0.005, 0.16, col, undefined, 4, Math.PI / 4);
+    t.box(x, 0, z, alongX ? 0.12 : 0.05, ph, alongX ? 0.05 : 0.12, col, undefined, 0.01);
+    if (d.detail > 0) t.cone(x, ph, z, 0.07, 0.005, 0.16, col, undefined, 4, Math.PI / 4);
   }
 }
 

@@ -33,7 +33,12 @@ const DECOR: Element<object> = {
         const [a, b] = [s * YARD.x0, s * YARD.x1];
         t.span(Math.min(a, b), 5.2, z - 0.01, Math.max(a, b), 5.22, z + 0.01, '#e7e1d2');
         if (d.detail === 0) continue;
-        for (let x = Math.min(a, b) + 0.6; x < Math.max(a, b) - 0.6; x += rng.range(0.6, 0.9)) t.box(x, 4.7, z, rng.range(0.3, 0.5), rng.range(0.4, 0.55), 0.02, rng.pick(colors), undefined, 0);
+        // Washing hangs from the line (its bottom at 5.2), pegged a centimetre into it.
+        for (let x = Math.min(a, b) + 0.6; x < Math.max(a, b) - 0.6; x += rng.range(0.6, 0.9)) {
+          const w = rng.range(0.3, 0.5);
+          const h = rng.range(0.4, 0.55);
+          t.box(x, 5.21 - h, z, w, h, 0.016, rng.pick(colors), undefined, 0);
+        }
       }
     }
   }

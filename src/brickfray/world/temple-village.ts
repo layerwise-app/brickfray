@@ -12,6 +12,8 @@ const fade = (x: number, z: number) => Math.min(0.55, Math.max(0, (Math.hypot(x,
 function house(t: Pen, d: Drawer, rng: Rng, x: number, z: number, w: number, dd: number, h: number, y: number) {
   const f = fade(x, z);
   t.box(x, y, z, w, h, dd, mix(rng.pick(WALLS), HAZE, f), undefined, 0);
+  // Legs down to the bank (1.2 m), wherever the house stands.
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) t.box(x + sx * (w / 2 - 0.3), Math.min(y, 1.2) - 0.4, z + sz * (dd / 2 - 0.3), 0.24, y - Math.min(y, 1.2) + 0.4, 0.24, mix('#5e3f27', HAZE, f), undefined, 0);
   if (d.detail > 0) t.box(x, y + h * 0.55, z - dd / 2 - 0.02, w * 0.7, 0.9, 0.04, mix('#4a3a30', HAZE, f), undefined, 0);
   const rise = Math.min(2.8, dd * 0.35);
   t.prism(`vroof:${dd.toFixed(1)}:${rise.toFixed(1)}`, [[-dd / 2 - 0.4, 0], [dd / 2 + 0.4, 0], [0, rise]], w + 0.6, x, y + h, z, mix(rng.pick(ROOFS), HAZE, f));
