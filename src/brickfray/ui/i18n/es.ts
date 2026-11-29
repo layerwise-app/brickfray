@@ -84,6 +84,8 @@ export const es: Dictionary = {
   'error.full': 'La sala está llena.',
   'error.version': 'Esa sala usa otra versión. Recarga la página para actualizar.',
   'error.network': 'No se pudo conectar. Revisa tu conexión e inténtalo de nuevo.',
+  'error.signaling': 'No se pudo conectar con el servidor de partidas. Inténtalo de nuevo en un momento.',
+  'error.slotsFull': 'Todas las salas públicas están ocupadas. Prueba con una sala privada.',
   'error.notFound': 'No hay ninguna sala con ese código.',
   'error.unsupported': 'Este navegador no permite jugar en línea.',
 

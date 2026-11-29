@@ -4,7 +4,7 @@ import type { PublicLobby } from '../net/matchmaking';
 
 export type Screen = 'menu' | 'connecting' | 'lobby' | 'match';
 
-export type AppError = 'hostLeft' | 'full' | 'version' | 'network' | 'notFound' | 'unsupported' | null;
+export type AppError = 'hostLeft' | 'full' | 'slotsFull' | 'version' | 'network' | 'signaling' | 'notFound' | 'unsupported' | null;
 
 export interface AppState {
   screen: Screen;

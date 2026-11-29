@@ -84,6 +84,8 @@ export const ja: Dictionary = {
   'error.full': 'このルームは満員です。',
   'error.version': 'このルームは別のバージョンです。ページを再読み込みして更新してください。',
   'error.network': '接続できませんでした。通信環境を確認して、もう一度お試しください。',
+  'error.signaling': '対戦サーバーに接続できません。少し待ってから、もう一度お試しください。',
+  'error.slotsFull': '公開ルームがすべて埋まっています。プライベートルームをお試しください。',
   'error.notFound': 'そのコードのルームはありません。',
   'error.unsupported': 'このブラウザではオンライン対戦ができません。',
 

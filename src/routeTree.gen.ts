@@ -17,6 +17,7 @@ import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as ApiNetLogRouteImport } from './routes/api/net-log'
 import { Route as SignInOtpRouteImport } from './routes/sign-in_.otp'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiBoardAvatarIdRouteImport } from './routes/api/board/avatar.$id'
@@ -61,6 +62,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiNetLogRoute = ApiNetLogRouteImport.update({
+  id: '/api/net-log',
+  path: '/api/net-log',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignInOtpRoute = SignInOtpRouteImport.update({
   id: '/sign-in_/otp',
   path: '/sign-in/otp',
@@ -86,6 +92,7 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/api/net-log': typeof ApiNetLogRoute
   '/sign-in/otp': typeof SignInOtpRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/board/avatar/$id': typeof ApiBoardAvatarIdRoute
@@ -99,6 +106,7 @@ export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/api/net-log': typeof ApiNetLogRoute
   '/sign-in/otp': typeof SignInOtpRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/board/avatar/$id': typeof ApiBoardAvatarIdRoute
@@ -113,6 +121,7 @@ export interface FileRoutesById {
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/api/net-log': typeof ApiNetLogRoute
   '/sign-in_/otp': typeof SignInOtpRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/board/avatar/$id': typeof ApiBoardAvatarIdRoute
@@ -128,6 +137,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-up'
     | '/sitemap.xml'
+    | '/api/net-log'
     | '/sign-in/otp'
     | '/api/auth/$'
     | '/api/board/avatar/$id'
@@ -141,6 +151,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-up'
     | '/sitemap.xml'
+    | '/api/net-log'
     | '/sign-in/otp'
     | '/api/auth/$'
     | '/api/board/avatar/$id'
@@ -154,6 +165,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-up'
     | '/sitemap.xml'
+    | '/api/net-log'
     | '/sign-in_/otp'
     | '/api/auth/$'
     | '/api/board/avatar/$id'
@@ -168,6 +180,7 @@ export interface RootRouteChildren {
   SignInRoute: typeof SignInRoute
   SignUpRoute: typeof SignUpRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  ApiNetLogRoute: typeof ApiNetLogRoute
   SignInOtpRoute: typeof SignInOtpRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiBoardAvatarIdRoute: typeof ApiBoardAvatarIdRoute
@@ -231,6 +244,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/net-log': {
+      id: '/api/net-log'
+      path: '/api/net-log'
+      fullPath: '/api/net-log'
+      preLoaderRoute: typeof ApiNetLogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sign-in_/otp': {
       id: '/sign-in_/otp'
       path: '/sign-in/otp'
@@ -264,6 +284,7 @@ const rootRouteChildren: RootRouteChildren = {
   SignInRoute: SignInRoute,
   SignUpRoute: SignUpRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  ApiNetLogRoute: ApiNetLogRoute,
   SignInOtpRoute: SignInOtpRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiBoardAvatarIdRoute: ApiBoardAvatarIdRoute,

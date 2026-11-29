@@ -29,24 +29,53 @@ async function peerOptions(): Promise<PeerOptions> {
   };
 }
 
-export type PeerFailure = 'taken' | 'network' | 'unavailable' | 'unsupported';
+export type PeerFailure = 'taken' | 'network' | 'signaling' | 'unavailable' | 'unsupported';
 
-/** Open a Peer under `id` (or a random one); rejects with a PeerFailure. */
-export async function openPeer(id?: string): Promise<PeerType> {
+/** The public PeerJS server sometimes stalls or drops the socket; a stalled claim must not spin forever. */
+const SIGNAL_TIMEOUT_MS = 8000;
+const SIGNAL_RETRY_DELAYS_MS = [1000, 2500];
+/** No new attempt starts after this long, so a stalled server fails in under ~20 s rather than ~30. */
+const SIGNAL_RETRY_WINDOW_MS = 10_000;
+const SIGNALING_ERRORS = new Set(['network', 'server-error', 'socket-error', 'socket-closed', 'disconnected', 'ssl-unavailable']);
+
+/** The last PeerJS failure, for the failure report. */
+export let lastPeerError: { type: string; attempts: number; ms: number } | null = null;
+
+async function openOnce(id: string | undefined, attempt: number): Promise<PeerType> {
   const { Peer } = await import('peerjs');
   const options = await peerOptions();
+  const started = performance.now();
   return new Promise((resolve, reject) => {
     const peer = id ? new Peer(id, options) : new Peer(options);
-    const fail = (err: { type?: string }) => {
+    const fail = (type: string) => {
+      clearTimeout(timer);
+      peer.off('error', onError);
       peer.destroy();
-      reject(err.type === 'unavailable-id' ? 'taken' : err.type === 'browser-incompatible' ? 'unsupported' : 'network');
+      lastPeerError = { type, attempts: attempt + 1, ms: Math.round(performance.now() - started) };
+      reject(type === 'unavailable-id' ? 'taken' : type === 'browser-incompatible' ? 'unsupported' : type === 'timeout' || SIGNALING_ERRORS.has(type) ? 'signaling' : 'network');
     };
+    const onError = (err: { type?: string }) => fail(err.type ?? 'unknown');
+    const timer = setTimeout(() => fail('timeout'), SIGNAL_TIMEOUT_MS);
     peer.once('open', () => {
-      peer.off('error', fail);
+      clearTimeout(timer);
+      peer.off('error', onError);
       resolve(peer);
     });
-    peer.once('error', fail);
+    peer.once('error', onError);
   });
+}
+
+/** Open a Peer under `id` (or a random one), retrying while the signaling server is unreachable; rejects with a PeerFailure. */
+export async function openPeer(id?: string): Promise<PeerType> {
+  const started = performance.now();
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await openOnce(id, attempt);
+    } catch (e) {
+      if (e !== 'signaling' || attempt >= SIGNAL_RETRY_DELAYS_MS.length || performance.now() - started > SIGNAL_RETRY_WINDOW_MS) throw e;
+      await new Promise((r) => setTimeout(r, SIGNAL_RETRY_DELAYS_MS[attempt]));
+    }
+  }
 }
 
 /** Connect to a host peer and wrap the link; rejects with 'unavailable' if nobody is there. */

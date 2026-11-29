@@ -28,6 +28,7 @@ import type { MatchReport } from '../../lib/board/contract';
 import { recordMatch } from '../../lib/board/client/sync';
 import { MatchTally } from '../../lib/board/client/tally';
 import { requestTicket } from '../../lib/board/client/ticket';
+import { reportNetFailure } from '../net/report';
 
 
 function sessionToken() {
@@ -454,7 +455,9 @@ export class Game {
   }
 
   private fail(e: unknown) {
-    const error: AppError = e === 'hostLeft' || e === 'full' || e === 'version' || e === 'notFound' || e === 'unsupported' ? e : 'network';
+    const known = ['hostLeft', 'full', 'slotsFull', 'version', 'notFound', 'unsupported', 'signaling'] as const;
+    const error: AppError = known.find((k) => k === e) ?? 'network';
+    reportNetFailure(this.app.state.busy, error, e);
     this.reset();
     releaseClientPeer();
     this.app.set({ error });

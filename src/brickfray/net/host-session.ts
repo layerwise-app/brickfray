@@ -69,7 +69,7 @@ export class HostSession {
           if (e !== 'taken') throw e;
         }
       }
-      if (!this.peer) throw 'full';
+      if (!this.peer) throw 'slotsFull';
     } else {
       for (let attempt = 0; attempt < 5 && !this.peer; attempt++) {
         const code = randomCode();

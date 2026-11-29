@@ -84,6 +84,8 @@ export const ko: Dictionary = {
   'error.full': '방이 꽉 찼습니다.',
   'error.version': '이 방은 다른 버전입니다. 페이지를 새로고침해 업데이트하세요.',
   'error.network': '연결하지 못했습니다. 네트워크를 확인하고 다시 시도하세요.',
+  'error.signaling': '대전 서버에 연결할 수 없습니다. 잠시 후 다시 시도하세요.',
+  'error.slotsFull': '공개 방이 모두 찼습니다. 비공개 방을 만들어 보세요.',
   'error.notFound': '그 코드의 방이 없습니다.',
   'error.unsupported': '이 브라우저에서는 온라인 대전을 할 수 없습니다.',
 

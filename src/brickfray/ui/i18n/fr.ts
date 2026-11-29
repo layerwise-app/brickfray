@@ -84,6 +84,8 @@ export const fr: Dictionary = {
   'error.full': 'Ce salon est complet.',
   'error.version': 'Ce salon utilise une autre version. Recharge la page pour mettre à jour.',
   'error.network': 'Connexion impossible. Vérifie ta connexion et réessaie.',
+  'error.signaling': 'Impossible de joindre le serveur de parties. Réessaie dans un instant.',
+  'error.slotsFull': 'Tous les salons publics sont pris. Essaie un salon privé.',
   'error.notFound': 'Aucun salon avec ce code.',
   'error.unsupported': 'Ce navigateur ne permet pas de jouer en ligne.',
 

@@ -84,6 +84,8 @@ export const de: Dictionary = {
   'error.full': 'Dieser Raum ist voll.',
   'error.version': 'Dieser Raum läuft auf einer anderen Version. Lade die Seite neu, um zu aktualisieren.',
   'error.network': 'Verbindung fehlgeschlagen. Prüfe deine Verbindung und versuch es noch mal.',
+  'error.signaling': 'Der Spielserver ist nicht erreichbar. Versuch es gleich noch mal.',
+  'error.slotsFull': 'Alle öffentlichen Räume sind gerade belegt. Versuch es mit einem privaten Raum.',
   'error.notFound': 'Kein Raum mit diesem Code.',
   'error.unsupported': 'Mit diesem Browser kannst du nicht online spielen.',
 

@@ -84,6 +84,8 @@ export const zh: Dictionary = {
   'error.full': '房间已满。',
   'error.version': '这个房间的游戏版本不同，刷新页面更新后再试。',
   'error.network': '连接失败，请检查网络后重试。',
+  'error.signaling': '连不上联机服务器，请稍后再试。',
+  'error.slotsFull': '公开房间都已占满，请改开私人房间。',
   'error.notFound': '没有找到这个房间码。',
   'error.unsupported': '这个浏览器不支持在线对战。',
 

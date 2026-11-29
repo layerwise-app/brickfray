@@ -83,6 +83,8 @@ export const en = {
   'error.full': 'That room is full.',
   'error.version': 'That room is on a different version. Refresh to update.',
   'error.network': 'Couldn’t connect. Check your connection and try again.',
+  'error.signaling': 'Couldn’t reach the match server. Try again in a moment.',
+  'error.slotsFull': 'All public rooms are taken right now. Try a private room.',
   'error.notFound': 'No room with that code.',
   'error.unsupported': 'This browser can’t play online.',
 
