@@ -2,8 +2,8 @@
 .bf-multikill {
   position: absolute;
   left: 50%;
-  top: calc(50% + 132px);
-  translate: -50% 0;
+  top: calc(50% + 140px);
+  translate: -50% var(--mk-drop, 0px);
   transform-origin: 50% 0;
   pointer-events: none;
   animation: bf-mk-in 2.6s ease-out both;
@@ -77,6 +77,8 @@
   border-radius: 18px;
   border: 3px solid var(--mk-face);
   opacity: 0;
+  /* It bursts out sideways and down, never up over the kill confirm. */
+  transform-origin: 50% 0;
   animation: bf-mk-ring 0.7s ease-out 0.08s;
 }
 /* The top brick shakes once as it lands. */
@@ -86,7 +88,7 @@
 @keyframes bf-mk-in {
   0% {
     opacity: 0;
-    transform: scale(1.7);
+    transform: scale(1.45);
   }
   9% {
     opacity: 1;
@@ -114,7 +116,7 @@
   }
   100% {
     opacity: 0;
-    transform: scale(1.35, 1.8);
+    transform: scale(1.3, 1.6);
   }
 }
 @keyframes bf-mk-shake {
@@ -147,6 +149,7 @@
   }
   html.bf-touch .bf-multikill {
     top: calc(env(safe-area-inset-top, 0px) + 66px);
+    translate: -50% 0;
     scale: 0.72;
     transform-origin: 50% 0;
   }

@@ -24,11 +24,17 @@ export interface NavState {
 export interface StuckState {
   stuck: number;
   lastPos: [number, number];
+  /** Jumps it has tried this time it got stuck (see `unstick`). */
+  hops: number;
   /** Seconds left of stepping aside round whatever the bot walked into (a post, a crate corner). */
   sidestep: number;
   crouchTime: number;
   aimYaw: number;
 }
+
+/** Jumps a stuck bot tries before it gives up the way, and how far (m) one must get it to count. */
+const HOPS = 2;
+const HOP_GAIN = 0.4;
 
 /** How far from a goal its route may end when the nearest waypoint can't see it (m). */
 const GOAL_REACH = 7;
@@ -36,6 +42,8 @@ const GOAL_REACH = 7;
 const EXPOSED = { cost: 8, range: 35 };
 const REPATH = 1.5;
 const RETRY = 0.3;
+/** An ally walking the same way within `ahead` m in front and `side` m of its line is passed beside, veering by `veer`. */
+const SPREAD = { ahead: 3, side: 0.8, veer: 0.6 };
 
 /** Bot legwork: the waypoint route to a goal, and never stepping off a ledge into the kill zone. */
 export class BotNav {
@@ -92,6 +100,36 @@ export class BotNav {
     return direct < 1e-3 ? null : [(gx - m.x) / direct, (gz - m.z) / direct];
   }
 
+  /** Never nose to tail: with an ally it can see just ahead on the line it moves along, it moves beside that line instead. */
+  spread(bot: PlayerState, cmd: Command) {
+    if (!cmd.forward && !cmd.right) return;
+    const s = Math.sin(cmd.yaw);
+    const c = Math.cos(cmd.yaw);
+    const wx = -s * cmd.forward + c * cmd.right;
+    const wz = -c * cmd.forward - s * cmd.right;
+    const speed = Math.hypot(wx, wz);
+    const hx = wx / speed;
+    const hz = wz / speed;
+    const m = bot.move;
+    for (const o of this.host.players.values()) {
+      if (o === bot || !o.alive || this.host.hostile(bot, o) || Math.abs(o.move.y - m.y) > 1) continue;
+      const dx = o.move.x - m.x;
+      const dz = o.move.z - m.z;
+      const along = dx * hx + dz * hz;
+      // Right of the heading is (-hz, hx).
+      const right = -dx * hz + dz * hx;
+      if (along < 0.4 || along > SPREAD.ahead || Math.abs(right) > SPREAD.side) continue;
+      if (!this.host.world.clearLine(m.x, m.y + 1, m.z, o.move.x, o.move.y + 1, o.move.z)) continue;
+      const away = (right === 0 ? bot.id % 2 === 0 : right > 0) ? -SPREAD.veer : SPREAD.veer;
+      const n = Math.hypot(1, away) / speed;
+      const x = (hx - hz * away) / n;
+      const z = (hz + hx * away) / n;
+      cmd.forward = -s * x - c * z;
+      cmd.right = c * x - s * z;
+      return;
+    }
+  }
+
   /**
    * Strafing, corner-cutting and hugging an edge would walk bots off bridges and piers into the kill zone:
    * stop short of a drop ahead, and veer away from one beside the path.
@@ -139,19 +177,28 @@ export class BotNav {
   /** Duck under a low beam, else jump, when pushing without moving; after a while give up on that link and step aside. */
   unstick(bot: PlayerState, b: NavState & StuckState, cmd: Command) {
     const host = this.host;
-    // Progress is measured from where it last got clear: pressed into a corner, a body jitters a centimetre each way.
+    // In the air it can't tell yet whether a jump got it anywhere (or a blast threw it): that waits for the landing.
+    if (!bot.move.grounded) return;
+    // Progress is measured from where it last got clear: pressed into a corner, a body jitters a centimetre each way,
+    // and a jump that fell short lands a little off the spot it left from.
     const moved = Math.hypot(bot.move.x - b.lastPos[0], bot.move.z - b.lastPos[1]);
-    if (Math.abs(cmd.forward) + Math.abs(cmd.right) > 0.3 && moved < 0.1) b.stuck += TICK;
+    if (Math.abs(cmd.forward) + Math.abs(cmd.right) > 0.3 && moved < (b.hops ? HOP_GAIN : 0.1)) b.stuck += TICK;
     else {
       b.lastPos = [bot.move.x, bot.move.z];
       b.stuck = 0;
+      b.hops = 0;
     }
     if (b.stuck <= 0.25) return;
     if (this.ducks(bot, b.aimYaw, cmd.forward, cmd.right)) {
       b.crouchTime = 1.5;
       cmd.buttons |= BUTTON.crouch;
-    } else cmd.buttons |= BUTTON.jump;
-    if (b.stuck <= 1.2) return;
+    } else if (b.hops < HOPS) {
+      cmd.buttons |= BUTTON.jump;
+      b.hops++;
+      return;
+    }
+    // Like a player, it tries a jump or two, then gives up on that way.
+    if (b.stuck <= 1.2 && b.hops < HOPS) return;
     const wps = host.layout.waypoints;
     if (b.path.length && wps.length) {
       const here = nearestWaypoint(wps, bot.move.x, bot.move.y, bot.move.z);
@@ -166,6 +213,7 @@ export class BotNav {
     b.strafe *= -1;
     b.sidestep = 0.6;
     b.stuck = 0;
+    b.hops = 0;
   }
 
   /** A beam or shelf at head height a step ahead of where the bot is walking (facing `yaw`), with room under it for a crouch. */

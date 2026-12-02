@@ -28,6 +28,7 @@ const OAK = '#7a5434';
 const DARK = '#5e3f27';
 const IRON = '#3a3f45';
 const STRAW = '#e3c25a';
+const TWINE = '#8a6a32';
 const STONE = ['#a8a294', '#9c9588', '#b4ae9f', '#8f897c'];
 const CLOTH = ['#b8402c', '#e8d9b0', '#3f6f9a', '#d0a040'];
 
@@ -111,11 +112,19 @@ export function drawProp(d: Drawer, q: Piece) {
     }
     case 'bales': {
       const n = Math.max(1, Math.round(L / 1.2));
+      // Each bale a slightly different straw, bound by two strings of twine round its short way.
+      const bale = (x: number, y: number, w: number, bh: number, dd: number, color: string) => {
+        t.box(x, y, 0, w, bh, dd, color, undefined, 0.05);
+        if (d.detail === 0) return;
+        for (const s of [-1, 1]) {
+          t.box(x + s * w * 0.27, y + bh - 0.004, 0, 0.05, 0.012, dd + 0.008, TWINE, undefined, 0);
+          for (const e of [-1, 1]) t.box(x + s * w * 0.27, y + 0.03, e * (dd / 2 + 0.002), 0.05, bh - 0.04, 0.012, TWINE, undefined, 0);
+        }
+      };
       for (let i = 0; i < n; i++) {
         const x = -L / 2 + (i + 0.5) * (L / n);
-        t.box(x, 0, 0, L / n - 0.04, Math.min(h, 0.64), D, STRAW, undefined, 0.05);
-        if (h > 0.9 && i % 2 === 0) t.box(x, 0.64, 0, L / n - 0.08, h - 0.64, D - 0.1, '#d6b24a', undefined, 0.05);
-        else if (h > 0.9) t.box(x, 0.64, 0, L / n - 0.08, h - 0.64, D - 0.1, '#ecd06a', undefined, 0.05);
+        bale(x, 0, L / n - 0.04, Math.min(h, 0.64), D, shade(STRAW, rng.range(-0.06, 0.04)));
+        if (h > 0.9) bale(x, 0.64, L / n - 0.08, h - 0.64, D - 0.1, i % 2 === 0 ? '#d6b24a' : '#ecd06a');
       }
       return;
     }

@@ -13,6 +13,8 @@ const ROOFS = ['#a8321f', '#7a1712', '#3f5a6e', '#2f6a5a', '#b44a31'];
 const GLASS = '#3f5f78';
 const IRON = '#23282d';
 const X = LAND.x;
+/** Cornice lips of neighbouring houses (see `house`). */
+const LIPS = [0.1, 0.14] as const;
 
 type Box = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, color: string) => void;
 
@@ -40,11 +42,16 @@ export function plazaBackdrop(d: Drawer) {
   hills(d, { count: d.detail === 0 ? 5 : 9, radius: [40, 70], dist: [170, 220], colors: ['#7fae8a', '#8fb8a0', '#9cbfb2'], haze: HAZE, seed: 9, height: 0.35 });
 }
 
-/** A town house as boxes: walls, a band of windows per floor on the face toward the town, a cornice and a roof block. */
-function house(box: Box, rng: Rng, x0: number, z0: number, x1: number, z1: number, h: number, face: 'n' | 's' | 'e' | 'w', colors: string[], detail: number) {
+/**
+ * A town house as boxes: walls, a band of windows per floor on the face toward the town, a cornice and a roof block.
+ * `lip` is how far the cornice stands out: neighbours in a row take different ones, or the fronts of their cornices,
+ * overlapping where the houses meet, would flicker against each other.
+ */
+function house(box: Box, rng: Rng, x0: number, z0: number, x1: number, z1: number, h: number, face: 'n' | 's' | 'e' | 'w', colors: string[], detail: number, lip: number) {
   const wall = rng.pick(colors);
-  box(x0, 0, z0, x1, h, z1, wall);
-  box(x0 - 0.1, h - 0.3, z0 - 0.1, x1 + 0.1, h, z1 + 0.1, shade(wall, -0.2));
+  // The walls stop under the cornice: a top level with the cornice's would flicker against it.
+  box(x0, 0, z0, x1, h - 0.3, z1, wall);
+  box(x0 - lip, h - 0.3, z0 - lip, x1 + lip, h, z1 + lip, shade(wall, -0.2));
   const roof = rng.pick(ROOFS);
   const inset = 0.6;
   box(x0 + inset, h, z0 + inset, x1 - inset, h + 1.4, z1 - inset, roof);
@@ -65,9 +72,9 @@ function house(box: Box, rng: Rng, x0: number, z0: number, x1: number, z1: numbe
 /** Behind the north house fronts: two more rows of roofs climbing away from the boulevard. */
 function north(box: Box, rng: Rng, detail: number) {
   for (const [z0, z1, lo, hi] of [[-62.4, -51.2, 12, 18], [-76.8, -63.2, 14, 22]] as const) {
-    for (let x = -96; x < 96; ) {
+    for (let x = -96, i = 0; x < 96; i++) {
       const w = rng.pick([6.4, 7.2, 8.0, 9.6]);
-      house(box, rng, x, z0, x + w, z1, rng.range(lo, hi), 's', x < 0 ? WARM : COOL, z0 > -63 ? detail : 0);
+      house(box, rng, x, z0, x + w, z1, rng.range(lo, hi), 's', x < 0 ? WARM : COOL, z0 > -63 ? detail : 0, LIPS[i % 2]!);
       x += w;
     }
   }
@@ -78,9 +85,9 @@ function south(box: Box, rng: Rng, detail: number) {
   const bank = CANAL.z1;
   box(-110, CANAL.water - 1.2, bank, 110, 0.24, bank + 6.4, '#c9c6bd');
   box(-110, 0.24, bank, 110, 0.36, bank + 0.4, '#e3d6bc');
-  for (let x = -96; x < 96; ) {
+  for (let x = -96, i = 0; x < 96; i++) {
     const w = rng.pick([6.4, 7.2, 8.0, 9.6]);
-    house(box, rng, x, bank + 6.4, x + w, bank + 16.0, rng.range(8.4, 12.4), 'n', x < 0 ? WARM : COOL, detail);
+    house(box, rng, x, bank + 6.4, x + w, bank + 16.0, rng.range(8.4, 12.4), 'n', x < 0 ? WARM : COOL, detail, LIPS[i % 2]!);
     x += w;
   }
   for (let x = -96; x < 96; x += 12.8) {
@@ -120,7 +127,7 @@ function east(box: Box, rng: Rng) {
   for (let z = -36; z < 12; z += 6) box(e + 20, 9.6, z, e + 44, 11.2, z + 3, '#3f5a6e');
   box(e + 19.9, 0, -20, e + 20, 5.6, -4, '#2b3a45');
   box(e + 14, 0, -18.8, e + 22, 3.2, -16.4, '#c8231b');
-  box(e + 14, 1.3, -18.85, e + 22, 2.4, -16.35, '#f3e6b8');
+  box(e + 13.97, 1.3, -18.85, e + 22.03, 2.4, -16.35, '#f3e6b8');
   for (let z = -90; z < 90; ) {
     const w = rng.pick([7.2, 8.0, 9.6]);
     box(e + 48, 0, z, e + 60, rng.range(12, 20), z + w, rng.pick(COOL));

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { HudPulse } from '../../game/hud';
 import { useGame } from '../App';
 import { useT } from '../i18n';
+import { calloutDrop } from './KillConfirm';
 
 /**
  * Crosshair, hit markers and damage arcs update every frame from HUD pulses,
@@ -89,6 +90,7 @@ export function Crosshair({ hidden }: { hidden: boolean }) {
         }
         if (p.headshot && callout.current) {
           const c = callout.current;
+          c.style.translate = `0 ${calloutDrop(game.hud.state.aiming)}`;
           play(c, { opacity: '1', transform: 'translate(-50%, 0) scale(1.5)' }, { opacity: '1', transform: 'translate(-50%, 0) scale(1)' }, 'transform .18s cubic-bezier(.2,1.6,.4,1)');
           clearTimeout(calloutTimer);
           calloutTimer = window.setTimeout(() => {

@@ -57,7 +57,7 @@ function SeatRow({ seat }: { seat: Seat }) {
   const p = seat.player;
   if (!p) {
     return (
-      <li className='bf-seat flex h-9 items-center gap-2.5 rounded-xl border border-dashed border-white/15 px-2.5 text-[var(--bf-muted)]'>
+      <li className='bf-seat flex h-11 items-center gap-2.5 rounded-xl border border-dashed border-white/15 px-2.5 text-[var(--bf-muted)]'>
         <span className='grid h-6 w-6 shrink-0 place-items-center rounded-md bg-white/10'>
           <BotIcon size={16} />
         </span>
@@ -66,7 +66,7 @@ function SeatRow({ seat }: { seat: Seat }) {
     );
   }
   return (
-    <li className='bf-seat flex h-11 min-w-0 items-center gap-2.5 rounded-xl bg-white/10 px-2'>
+    <li className='bf-seat bf-fade-in flex h-11 min-w-0 items-center gap-2.5 rounded-xl bg-white/10 px-2'>
       <Avatar character={p.character} size={30} />
       <span className='truncate font-semibold'>{p.name}</span>
       {p.host && <CrownIcon size={18} className='ml-auto shrink-0 text-[var(--bf-yellow)]' aria-label={t('host')} />}

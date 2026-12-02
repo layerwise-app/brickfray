@@ -15,7 +15,8 @@ const WARMUP = 4;
 /** Seconds the upgrade cards wait before taking the first card for a player who doesn't choose. */
 export const PICK_TIME = 30;
 const RESULTS = 12;
-const BOT_NAMES = ['Bolt', 'Pixel', 'Widget', 'Sprocket', 'Gizmo', 'Ratchet', 'Clicky', 'Dynamo', 'Fuse', 'Cog'];
+/** At least one per bot seat in the largest room (`MATCH.maxPlayers` - 1), so no two bots share a name. */
+export const BOT_NAMES = ['Bolt', 'Pixel', 'Widget', 'Sprocket', 'Gizmo', 'Ratchet', 'Clicky', 'Dynamo', 'Fuse', 'Cog', 'Tinker', 'Sparky'];
 const SNAPBOT_NAMES: Record<BotKind, string> = { grunt: 'Snapbot', rusher: 'Zipbot', sniper: 'Scopebot', boss: 'Megabot' };
 
 type Standing = { score: number; kills: number; deaths: number };
@@ -135,11 +136,21 @@ export class Match {
   private addBot(kind: BotKind = 'grunt', team: 0 | 1 | -1 = -1) {
     const solo = this.settings.mode === 'solo';
     const index = this.sim.players.size;
-    const name = solo ? SNAPBOT_NAMES[kind] : BOT_NAMES[index % BOT_NAMES.length]!;
+    const name = solo ? SNAPBOT_NAMES[kind] : this.freeBotName(index);
     const look: CharacterId | BotKind = solo ? kind : CHARACTER_IDS[index % CHARACTER_IDS.length]!;
     const bot = this.sim.addPlayer(name, look, kind, team);
     this.bots.add(bot);
     return bot;
+  }
+
+  /** The first name from the seat's own on that nobody in the room has (bots come and go as people join). */
+  private freeBotName(index: number) {
+    const taken = new Set([...this.sim.players.values()].map((p) => p.name));
+    for (let i = 0; i < BOT_NAMES.length; i++) {
+      const name = BOT_NAMES[(index + i) % BOT_NAMES.length]!;
+      if (!taken.has(name)) return name;
+    }
+    return BOT_NAMES[index % BOT_NAMES.length]!;
   }
 
   /** The newest bot, on one side or (-1) anywhere, leaves. */

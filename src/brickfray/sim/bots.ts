@@ -128,6 +128,7 @@ export class BotDirector {
       errPitch: 0,
       stuck: 0,
       lastPos: [m.x, m.z],
+      hops: 0,
       crouchTime: 0,
       sidestep: 0,
       grenadeCooldown: 6,
@@ -208,6 +209,11 @@ export class BotDirector {
       const team = this.side(bot);
       for (const p of this.sense.perceive(bot, b, eye, prof, skill)) if (team !== null) this.calls.call(bot.id, team, p.id, p.life, [p.move.x, p.move.y, p.move.z], host.time);
     }
+    // Shot from somewhere new while its target is not shooting back: once it reacts it breaks off and whips round to
+    // the shots, as a player would, and fights whoever it finds there.
+    const hitGlance = b.glance?.by !== undefined && host.time >= b.glance.from ? b.glance : null;
+    if (hitGlance && b.target === hitGlance.by) b.glance = null;
+    else if (hitGlance && b.target && b.lostFor === 0) this.sense.forget(b);
     const target = b.target ? host.players.get(b.target) : undefined;
     if (b.target && !target?.alive) this.sense.forget(b);
     const visible = !!target?.alive && b.lostFor === 0;
@@ -231,7 +237,8 @@ export class BotDirector {
     let watcher: Spot | null = null;
     if (visible && target) {
       b.seenFor += TICK;
-      b.glance = null;
+      // A hit from elsewhere still turns it once it reacts (above); anything else it was glancing at waits for the fight.
+      if (b.glance?.by === undefined) b.glance = null;
       // A fill bot fights the way the gun in its hands wants; a snapbot has one way.
       const gun = bot.character === bot.bot ? prof : botProfile(bot, bot.arms.weapon);
       // A Scopebot lines up one deliberate shot: its aim trails a moving target half as far.
@@ -264,7 +271,7 @@ export class BotDirector {
       if (lost) {
         const seen = b.lastSeen!;
         const { dist } = turnTo(b, eye, [seen[0], seen[1] + 1.2, seen[2]], prof, skill);
-        lostMove(b.lostFor, dist, prof.band, cmd);
+        lostMove(b.lostFor, dist, prof.band, m.y - seen[1], cmd);
       } else {
         b.seenFor = 0;
         const toward = prof.standoff ? (seen: Spot) => this.roam.standoff(bot, b, (watcher = seen), prof.band, prof.range, null) : undefined;
@@ -294,6 +301,7 @@ export class BotDirector {
     cmd.yaw = b.aimYaw;
     cmd.pitch = b.lob > 0 ? b.lobPitch : Math.max(-1.2, Math.min(1.2, b.aimPitch));
     b.lob = Math.max(0, b.lob - 1);
+    this.nav.spread(bot, cmd);
     this.nav.keepOnGround(bot, b, cmd);
     return cmd;
   }

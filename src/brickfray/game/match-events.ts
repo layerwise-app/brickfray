@@ -277,6 +277,7 @@ export class MatchEvents {
     if (mv.hud.state.multikill && this.clock > this.multikillUntil) mv.hud.set({ multikill: null });
     if (mv.hud.state.offer?.picked && this.clock > this.offerUntil) mv.hud.set({ offer: null });
     this.finalSeconds();
+    this.ammoNow();
     this.hudTimer -= dt;
     if (this.hudTimer > 0) return;
     this.hudTimer = 1 / 15;
@@ -331,6 +332,17 @@ export class MatchEvents {
       stats: { calls: info.calls, triangles: info.triangles }
     });
     mv.hud.pulse({ type: 'spread', px: this.spreadPx() });
+  }
+
+  /** A shot, a finished reload or a swap shows on the counter in the frame the gun shows it, not at the next 15 Hz tick. */
+  private ammoNow() {
+    const { arms } = this.mv.me;
+    const hud = this.mv.hud;
+    const weapon = arms.next ?? arms.weapon;
+    const ammo = arms.ammo[weapon];
+    const reloading = arms.reload > 0;
+    if (weapon === hud.state.weapon && ammo === hud.state.ammo && reloading === hud.state.reload >= 0) return;
+    hud.set({ weapon, ammo, mag: magSize(arms, weapon), reload: reloading ? 1 - arms.reload / Math.max(1e-3, arms.reloadTotal) : -1 });
   }
 
   private counted = 0;

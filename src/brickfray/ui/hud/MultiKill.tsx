@@ -1,7 +1,8 @@
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { CHAIN_TOP } from '../../sim/streaks';
 import { useHud } from '../App';
 import { useT } from '../i18n';
+import { calloutDrop } from './KillConfirm';
 import './streaks.css';
 
 type Tier = 2 | 3 | 4 | 5;
@@ -27,14 +28,20 @@ export function chainTier(count: number): Tier {
  */
 export function MultiKill() {
   const hud = useHud();
-  const { t, lang } = useT();
   const chain = hud.multikill;
   if (!chain || hud.phase === 'ended') return null;
-  const tier = chainTier(chain.count);
+  return <Brick key={chain.key} count={chain.count} aiming={hud.aiming} />;
+}
+
+function Brick({ count, aiming }: { count: number; aiming: boolean }) {
+  const { t, lang } = useT();
+  // Placed for the view the kill was made in, like the kill confirm above it.
+  const [drop] = useState(() => calloutDrop(aiming));
+  const tier = chainTier(count);
   const look = CHAIN_LOOK[tier];
-  const style = { '--mk-face': look.face, '--mk-lip': look.lip, '--mk-ink': look.ink, '--mk-scale': look.scale } as CSSProperties;
+  const style = { '--mk-face': look.face, '--mk-lip': look.lip, '--mk-ink': look.ink, '--mk-scale': look.scale, '--mk-drop': drop } as CSSProperties;
   return (
-    <div key={chain.key} className='bf-multikill' data-tier={tier} style={style}>
+    <div className='bf-multikill' data-tier={tier} style={style}>
       <div className='bf-mk-brick'>
         <span className='bf-mk-studs'>
           {Array.from({ length: tier }, (_, i) => (

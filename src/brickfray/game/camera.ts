@@ -24,7 +24,11 @@ function kickLag(age: number) {
  * (landing dip, hurt flinch, shake, FOV changes) that never move the crosshair.
  */
 export class FirstPersonCamera {
-  readonly camera = new THREE.PerspectiveCamera(80, 1, 0.04, 600);
+  /**
+   * The near plane sits as far out as the body allows (the death cam keeps 0.18 m from walls; the gun has its own
+   * camera): every centimetre of it buys depth precision far off, where flat faces close together would flicker.
+   */
+  readonly camera = new THREE.PerspectiveCamera(80, 1, 0.1, 600);
   yaw = 0;
   pitch = 0;
   /** Scope sway added to both the view and the bullets. */

@@ -117,7 +117,8 @@ export class BotSense {
       const d = Math.hypot(p.move.x - eye[0]!, p.move.z - eye[2]!);
       const shotAt = fill && now - (b.hurtAt.get(p.id) ?? -99) < RETURN_FIRE.within;
       if (d > (shotAt ? Math.max(prof.range, RETURN_FIRE.range) : prof.range)) continue;
-      const score = d - (p.id === b.target ? 6 : 0);
+      // Whoever is shooting at it comes first: it shoots back.
+      const score = d - (p.id === b.target ? 6 : 0) - (now - (b.hurtAt.get(p.id) ?? -99) < RETURN_FIRE.within ? 10 : 0);
       if (score < bestScore) {
         bestScore = score;
         best = p;
@@ -155,8 +156,10 @@ export class BotSense {
       believe(b, attacker.id, attacker.life, [eye[0] - Math.sin(yaw) * d, bot.move.y, eye[2] - Math.cos(yaw) * d], along > 1 ? Math.max(known!.err, d * HIT.spread) : HIT.err, now, react, false);
       if (b.target === attacker.id && b.lostFor === 0) continue;
       if (b.target && b.lostFor === 0 && now - (b.hurtAt.get(b.target) ?? -99) < TRADING) continue;
-      b.glance = { yaw, from: react, until: react + HIT.look, turn: HIT.turn };
-      b.think = Math.min(b.think, react - now);
+      // More hits on the way do not put the turn off: it turns when it reacts to the first.
+      const from = b.glance?.by === attacker.id && b.glance.from > now - HIT.look ? Math.min(b.glance.from, react) : react;
+      b.glance = { yaw, from, until: react + HIT.look, turn: HIT.turn, by: attacker.id };
+      b.think = Math.min(b.think, Math.max(0, from - now));
     }
   }
 

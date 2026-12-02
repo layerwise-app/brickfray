@@ -168,6 +168,75 @@ describe('being hit', () => {
   });
 });
 
+describe('shot from a new side mid-fight', () => {
+  it('breaks off a target that is not shooting back and whips round to the shots, then fights the shooter', () => {
+    const s = scene();
+    const b = s.bot([0, 0, 0]);
+    b.protectedUntil = 0;
+    const ahead = s.player(at(0, 15));
+    const behind = s.player(at(Math.PI, 15));
+    expect(s.run(2, () => s.brain(b).target === ahead.id)).not.toBeNull();
+    let tick = 0;
+    const shot = () => {
+      if (tick++ % 12 === 0) {
+        b.health = 100;
+        s.sim.damage(b, 5, { attacker: behind.id, weapon: 'ar', kind: 'body', from: s.sim.eye(behind) });
+      }
+      return s.brain(b).target === behind.id;
+    };
+    const turned = s.run(3, shot);
+    expect(turned).not.toBeNull();
+    s.run(0.4, () => shot() && false);
+    expect(facing(b, Math.PI)).toBeLessThan(0.35);
+  });
+
+  it('keeps trading shots with a target that is hurting it', () => {
+    const s = scene();
+    const b = s.bot([0, 0, 0]);
+    b.protectedUntil = 0;
+    const ahead = s.player(at(0, 15));
+    const behind = s.player(at(Math.PI, 15));
+    expect(s.run(2, () => s.brain(b).target === ahead.id)).not.toBeNull();
+    let tick = 0;
+    s.run(2, () => {
+      if (tick++ % 12 === 0) {
+        b.health = 100;
+        s.sim.damage(b, 5, { attacker: ahead.id, weapon: 'ar', kind: 'body', from: s.sim.eye(ahead) });
+        s.sim.damage(b, 5, { attacker: behind.id, weapon: 'ar', kind: 'body', from: s.sim.eye(behind) });
+      }
+      return false;
+    });
+    expect(s.brain(b).target).toBe(ahead.id);
+  });
+});
+
+describe('losing sight', () => {
+  it('on a ledge, an enemy that drops out of sight under its edge is looked for over the edge, not waited out', () => {
+    const s = scene('ffa', [wall([-12, 0, -12], [12, 3, 12])]);
+    const b = s.bot([0, 3, -9]);
+    const me = s.player([0, 0, -26]);
+    expect(s.run(2, () => s.brain(b).target === me.id && s.brain(b).lostFor === 0)).not.toBeNull();
+    s.sim.spawn(me, { position: [0, 0, -12.6], yaw: 0 });
+    me.protectedUntil = Infinity;
+    const z0 = b.move.z;
+    s.run(1.1);
+    expect(s.brain(b).lostFor > 0 || s.brain(b).target === me.id).toBe(true);
+    expect(z0 - b.move.z).toBeGreaterThan(0.8);
+  });
+
+  it('round a corner at its own height, it holds the angle a moment for the enemy to show again', () => {
+    const s = scene('ffa', [wall([2, 0, -30], [12, 4, -10])]);
+    const b = s.bot([0, 0, 0]);
+    const me = s.player([0, 0, -18]);
+    expect(s.run(2, () => s.brain(b).target === me.id && s.brain(b).lostFor === 0)).not.toBeNull();
+    s.sim.spawn(me, { position: [5, 0, -18], yaw: 0 });
+    me.protectedUntil = Infinity;
+    const z0 = b.move.z;
+    s.run(0.35);
+    expect(Math.abs(z0 - b.move.z)).toBeLessThan(0.5);
+  });
+});
+
 describe('team calls', () => {
   it('pass what one bot sees to its teammates late and rough', () => {
     const s = scene('tdm');

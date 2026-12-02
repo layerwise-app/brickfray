@@ -99,12 +99,16 @@ export function fightMove(host: HostSim, bot: PlayerState, b: FightState, yaw: n
   cmd.forward = dist > band.max ? 1 : dist < band.min && b.backOk ? -0.7 : 0;
 }
 
+/** An enemy last seen this far (m) below the bot's feet went out of sight under the edge it stands on. */
+const BELOW = 1.2;
+
 /**
  * Just lost sight, aim kept where the enemy was: hold a moment, then walk up from beyond the band (or straight in with a
- * close-range gun); inside the band it waits for the enemy to show again.
+ * close-range gun); inside the band it waits for the enemy to show again, unless the enemy dropped out of sight below
+ * its ledge: then it steps up to the edge to look over.
  */
-export function lostMove(lostFor: number, dist: number, band: Band, cmd: Command) {
-  if (lostFor >= HOLD && (dist > band.max || band.min === 0)) cmd.forward = 0.7;
+export function lostMove(lostFor: number, dist: number, band: Band, drop: number, cmd: Command) {
+  if (lostFor >= HOLD && (dist > band.max || band.min === 0 || drop > BELOW)) cmd.forward = 0.7;
 }
 
 /** Now and then a Snapbot or Megabot (and every fill bot) lobs a grenade, aimed to come down short and roll the rest. */

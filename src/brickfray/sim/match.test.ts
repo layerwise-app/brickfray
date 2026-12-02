@@ -136,6 +136,30 @@ describe('Match', () => {
     expect(events.find((e) => e.type === 'damage')).toMatchObject({ victim: b.id, amount: 60 });
   });
 
+  it('the one-round harpoon stays on its sights while its shot lands, and fires again as often as before', () => {
+    const match = new Match(arena(), { mode: 'ffa', map: 'plaza', minutes: 10, seats: 0, difficulty: 'normal' });
+    const a = match.addHuman('A', 'coral');
+    match.start();
+    for (let t = 0; t < 4.2; t += TICK) match.tick(TICK);
+    match.sim.spawn(a, { position: [0, 0, 6], yaw: 0 });
+    let seq = 0;
+    const send = (buttons: number) => match.sim.applyCommand(a.id, { seq: ++seq, forward: 0, right: 0, yaw: 0, pitch: 0, buttons, slot: 0, viewTime: match.time, life: a.life });
+    for (let i = 0; i < 30; i++) send(BUTTON.ads);
+    expect(a.arms.ads).toBe(1);
+    send(BUTTON.ads | BUTTON.fire);
+    expect(a.arms.ammo.harpoon).toBe(0);
+    let sighted = 0;
+    let shots = 1;
+    for (let i = 0; i < 2.5 / TICK; i++) {
+      send(BUTTON.ads | (i % 2 ? BUTTON.fire : 0));
+      if (shots === 1 && a.arms.ads === 1) sighted += TICK;
+      shots = a.arms.shots;
+    }
+    expect(sighted).toBeGreaterThan(0.2);
+    // A round a second, as the gun's rate allows: the reload still ends by the time it can fire again.
+    expect(a.arms.shots).toBe(3);
+  });
+
   it('the Pulse Carbine fires three rounds per trigger pull', () => {
     const match = new Match(arena(), { mode: 'ffa', map: 'plaza', minutes: 10, seats: 0, difficulty: 'normal' });
     const a = match.addHuman('A', 'nova');
@@ -283,6 +307,21 @@ describe('room seats', () => {
     expect(count(room(6).match)).toEqual({ humans: 1, bots: 5, sides: [3, 3] });
     expect(count(room(1).match)).toEqual({ humans: 1, bots: 1, sides: [1, 1] });
     expect(count(room(9).match)).toEqual({ humans: 1, bots: 9, sides: [5, 5] });
+  });
+
+  it('no two bots share a name, in the largest room or as people come and go', () => {
+    const names = (match: Match) => [...match.sim.players.values()].filter((p) => p.bot).map((p) => p.name);
+    for (const mode of ['ffa', 'tdm'] as const) {
+      const match = new Match(arena(), { mode, map: 'plaza', minutes: 3, seats: MATCH.maxPlayers, difficulty: 'normal' });
+      match.addHuman('Host', CHARACTER_IDS[0]!);
+      match.start();
+      expect(names(match)).toHaveLength(MATCH.maxPlayers - 1);
+      expect(new Set(names(match)).size).toBe(MATCH.maxPlayers - 1);
+      const guests = [1, 2, 3].map((i) => match.addHuman(`Guest${i}`, CHARACTER_IDS[i]!));
+      match.remove(guests[1]!.id);
+      match.remove(guests[0]!.id);
+      expect(new Set(names(match)).size).toBe(names(match).length);
+    }
   });
 
   it('a free-for-all keeps seats as the room total', () => {

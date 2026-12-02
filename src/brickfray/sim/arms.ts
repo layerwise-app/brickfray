@@ -87,6 +87,9 @@ export function hashRandom(a: number, b: number, c: number): number {
 /** The view racks the pump after an empty shotgun reload; no shot before it is done. */
 const RACK = 0.75;
 
+/** Seconds past its fire interval that an emptied gun still reloads by itself (a weapon swap or a throw can hold it up). */
+const AUTO_RELOAD_SLACK = 0.25;
+
 /** Shotgun reloads start with a short load-in before the first shell. */
 const LOAD_IN = 0.2;
 
@@ -279,6 +282,9 @@ export function stepArms(player: PlayerState, cmd: Command, dt: number, hooks: A
     }
   }
   if (pressed & BUTTON.reload && !busy) startReload(arms, hooks);
+  // The shot that empties a gun starts its reload no sooner than the reload still ends as the gun could fire again: a
+  // one-round gun stays on its sights while its shot lands, at no cost to how often it fires.
+  if (arms.ammo[arms.weapon] === 0 && arms.reload <= 0 && !busy && def.mode !== 'pump' && arms.sinceShot < Math.max(60 / def.rpm, def.cycle ?? 0) + AUTO_RELOAD_SLACK && arms.cooldown <= def.reloadEmpty * arms.reloadScale) startReload(arms, hooks);
 
   // Aim.
   const canAim = (b & BUTTON.ads) !== 0 && !sprinting && !busy && arms.reload <= 0;
@@ -325,5 +331,4 @@ export function stepArms(player: PlayerState, cmd: Command, dt: number, hooks: A
   const empty = arms.ammo[arms.weapon] === 0;
   hooks?.view?.({ type: 'fire', empty });
   if ((def.mode === 'pump' || def.mode === 'bolt') && !empty) hooks?.view?.({ type: 'cycle', duration: (def.cycle ?? 0.5) * 0.8 });
-  if (empty && def.mode !== 'pump') startReload(arms, hooks);
 }

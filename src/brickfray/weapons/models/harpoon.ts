@@ -25,6 +25,8 @@ const MZ = -0.545;
 const SIGHT_Y = 0.153;
 const REAR_Z = 0.012;
 const FRONT_Z = -0.448;
+/** Radius of the rear peep ring. */
+const PEEP = 0.0124;
 /** The spear standing ready in the mouth of the spare-spear canister, as an offset from the loaded spear's seat. */
 export const READY_SPEAR = [-0.045, -0.026, 0.436] as const;
 /** The canister's mouth and closed back along the gun. */
@@ -127,20 +129,21 @@ export function buildHarpoon(b: ModelBuilder) {
   b.add(tube(TUBE_R + 0.0025, 0.024, lod.seg, 0.0015), C.brass, 'metal', T(0, BORE, REAR_Z));
   b.add(box(0.038, 0.007, 0.016, lod.bevel), C.brass, 'metal', T(0, 0.1255, REAR_Z));
   b.add(box(0.006, 0.014, 0.008, lod.bevel * 0.5), C.brass, 'metal', T(0, 0.135, REAR_Z));
-  b.add(torus(0.0098, 0.0027, lod.segSmall + 8), C.brass, 'metal', T(0, SIGHT_Y, REAR_Z));
+  // A wide porthole and a slim post: down the sights the target stays in view round the bead.
+  b.add(torus(PEEP, 0.0021, lod.segSmall + 8), C.brass, 'metal', T(0, SIGHT_Y, REAR_Z));
   if (b.minor) {
-    for (const s of [1, -1]) b.add(box(0.0042, 0.026, 0.012, lod.bevel * 0.5), C.coral, 'plastic', T(s * 0.0158, 0.141, REAR_Z));
+    for (const s of [1, -1]) b.add(box(0.0042, 0.026, 0.012, lod.bevel * 0.5), C.coral, 'plastic', T(s * 0.0166, 0.141, REAR_Z));
   }
   if (d >= 2) {
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
-      b.add(ball(0.0011, 6), shade(C.brass, 0.8), 'metal', T(Math.cos(a) * 0.0098, SIGHT_Y + Math.sin(a) * 0.0098, REAR_Z - 0.0024));
+      b.add(ball(0.0011, 6), shade(C.brass, 0.8), 'metal', T(Math.cos(a) * PEEP, SIGHT_Y + Math.sin(a) * PEEP, REAR_Z - 0.0024));
     }
   }
   b.add(tube(TUBE_R + 0.0025, 0.016, lod.seg, 0.0015), C.brass, 'metal', T(0, BORE, FRONT_Z));
   b.add(prism([[-0.008, 0.119], [0.008, 0.119], [0.004, 0.134], [-0.004, 0.134]], 0.008, lod, 0.002), C.brass, 'metal', T(0, 0, FRONT_Z));
-  b.add(box(0.0034, SIGHT_Y - 0.132, 0.005), C.brass, 'metal', T(0, (SIGHT_Y + 0.132) / 2 - 0.002, FRONT_Z));
-  b.add(ball(0.0026, 10), C.bead, 'glow', T(0, SIGHT_Y - 0.0026, FRONT_Z));
+  b.add(box(0.0022, SIGHT_Y - 0.132, 0.005), C.brass, 'metal', T(0, (SIGHT_Y + 0.132) / 2 - 0.002, FRONT_Z));
+  b.add(ball(0.0022, 10), C.bead, 'glow', T(0, SIGHT_Y - 0.0022, FRONT_Z));
   if (b.minor) {
     b.add(torus(0.0085, 0.0013, lod.segSmall + 6), C.brass, 'metal', T(0, SIGHT_Y - 0.001, FRONT_Z));
     for (const s of [1, -1]) b.add(box(0.0022, 0.012, 0.004), C.brass, 'metal', T(s * 0.0064, 0.1385, FRONT_Z));

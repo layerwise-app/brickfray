@@ -27,6 +27,11 @@ const TRACER_LINGER = 0.2;
 /** On-screen width limits in radians (halo included; the hot core is the middle third): thick enough to read on a bright facade far away, never a slab next to the muzzle. */
 const WIDEST = 0.026;
 const THINNEST = 0.015;
+/**
+ * How far (m) the faint trail reaches back behind the bullet: a shot across a room shows whole, a long miss into the
+ * distance flies off as a streak instead of hanging as a line from the muzzle for the second it takes to land.
+ */
+const TRAIL = 60;
 /** View-space depth the ribbon is clipped at, so a shot passing beside the camera never smears across the screen. */
 const NEAR = 0.15;
 
@@ -181,11 +186,13 @@ export class Tracers {
         continue;
       }
       const s = t.start;
-      this.start.setXYZ(n, s.x, s.y, s.z);
+      const tail = Math.max(0, t.traveled - TRAIL);
+      const shown = t.traveled - tail;
+      this.start.setXYZ(n, s.x + t.dir.x * tail, s.y + t.dir.y * tail, s.z + t.dir.z * tail);
       this.end.setXYZ(n, s.x + t.dir.x * t.traveled, s.y + t.dir.y * t.traveled, s.z + t.dir.z * t.traveled);
       // A tracer round holds full strength a moment after landing, then fades.
       const fade = Math.min(1, (t.linger / t.maxLinger) * (t.trail > 0.5 ? 1.6 : 1));
-      this.shape.setXYZW(n, t.width, Math.min(1, t.streak / Math.max(t.traveled, 0.01)), fade * fade, t.trail);
+      this.shape.setXYZW(n, t.width, Math.min(1, t.streak / Math.max(shown, 0.01)), fade * fade, t.trail);
       this.tint.setXYZ(n, t.color.r, t.color.g, t.color.b);
       n++;
     }

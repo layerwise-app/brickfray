@@ -57,7 +57,9 @@ function shore(box: Box, side: number) {
   const edge = side * x0;
   box(Math.min(edge, edge - side * 1.2), -0.02, z0, Math.max(edge, edge - side * 1.2), 0.14, z1, '#d9d2c1');
   box(a, -0.02, z1 - 1.2, b, 0.14, z1, '#d9d2c1');
-  box(Math.min(edge, edge + side * 0.1), WATER_Y, z0, Math.max(edge, edge + side * 0.1), WATER_Y + 0.4, z1 - 0.05, '#3d4441');
+  // The wet band stands 3 cm proud of the quay face: flush, the two faces would flicker against each other.
+  const band = edge - side * 0.03;
+  box(Math.min(band, band + side * 0.1), WATER_Y, z0 + 0.03, Math.max(band, band + side * 0.1), WATER_Y + 0.4, z1 - 0.05, '#3d4441');
 }
 
 /** Container stacks past each base road's fence, in blocks with truck lanes between, and two ship-to-shore cranes. */
@@ -82,7 +84,8 @@ function terminal(box: Box, side: number, detail: number) {
 function gantry(box: Box, x: number, z: number, color: string) {
   for (const sx of [-4, 4]) for (const sz of [-3, 3]) box(x + sx - 0.4, 0, z + sz - 0.4, x + sx + 0.4, 22, z + sz + 0.4, color);
   box(x - 4.8, 22, z - 3.6, x + 4.8, 23.6, z + 3.6, color);
-  box(x - 0.7, 22.4, z - 7, x + 0.7, 23.6, z + 43, color);
+  // The boom rides 3 cm over the portal beam's top, which would flicker against a level one.
+  box(x - 0.7, 22.4, z - 7, x + 0.7, 23.63, z + 43, color);
   box(x - 2, 23.6, z - 3.5, x + 2, 26, z - 0.5, '#e9e6dc');
 }
 
@@ -116,8 +119,9 @@ function town(box: Box, detail: number) {
     const h = rng.range(10, 30) * (0.7 + (Math.hypot(x, z) / 170) * 0.5);
     const c = rng.pick(TOWN);
     box(x - w / 2, 0, z - dd / 2, x + w / 2, h, z + dd / 2, c);
-    // Window bands, one box per floor pair, so a block reads as a building and not as a plain slab.
-    for (let y = 3.4; y < h - 2; y += 6.4) box(x - w / 2 - 0.05, y, z - dd / 2 - 0.05, x + w / 2 + 0.05, y + 1.3, z + dd / 2 + 0.05, shade(c, -0.3));
+    // Window bands, one box per floor pair, so a block reads as a building and not as a plain slab. Blocks overlap,
+    // so each sets its bands a few centimetres off its neighbours': level band tops would flicker against each other.
+    for (let y = 3.4 + (i % 13) * 0.025; y < h - 2; y += 6.4) box(x - w / 2 - 0.05, y, z - dd / 2 - 0.05, x + w / 2 + 0.05, y + 1.3, z + dd / 2 + 0.05, shade(c, -0.3));
     box(x - w / 2 - 0.2, h, z - dd / 2 - 0.2, x + w / 2 + 0.2, h + 0.6, z + dd / 2 + 0.2, shade(c, -0.25));
     if (rng.chance(0.4)) box(x - w / 4, h + 0.6, z - dd / 4, x + w / 4, h + 2.4, z + dd / 4, '#6f6a62');
   }

@@ -33,6 +33,42 @@ describe.each(ALL_MAPS)('snapbots on %s', (id) => {
   });
 });
 
+describe('a late Plaza wave', () => {
+  it('never walks at the player nose to tail', () => {
+    let lined = 0;
+    let ticks = 0;
+    for (const seed of [1, 2]) {
+      const match = new Match(MAPS.plaza.layout(), { mode: 'solo', map: 'plaza', minutes: 0, seats: 0, difficulty: 'normal' }, seed);
+      const me = match.addHuman('Me', 'vega');
+      match.start();
+      match.state.wave = 7;
+      for (let t = 0; t < 150; t += TICK) {
+        me.protectedUntil = Infinity;
+        me.health = me.maxHealth;
+        match.tick(TICK);
+        match.sim.drain();
+        ticks++;
+        const moving = [...match.sim.players.values()].filter((p) => p.bot && p.alive && Math.hypot(p.move.vx, p.move.vz) > 1.5);
+        // Each walker's leader: a bot 0.7–3.5 m ahead on its line, going the same way.
+        const leader = new Map<number, number>();
+        for (const f of moving) {
+          const s = Math.hypot(f.move.vx, f.move.vz);
+          const [hx, hz] = [f.move.vx / s, f.move.vz / s];
+          const l = moving.find((o) => {
+            const [dx, dz] = [o.move.x - f.move.x, o.move.z - f.move.z];
+            const along = dx * hx + dz * hz;
+            return o !== f && along > 0.7 && along < 3.5 && Math.abs(dx * hz - dz * hx) < 0.5 && (o.move.vx * hx + o.move.vz * hz) / Math.hypot(o.move.vx, o.move.vz) > 0.9;
+          });
+          if (l) leader.set(f.id, l.id);
+        }
+        // Three in a row: a leader that walks behind a leader of its own.
+        if ([...leader.values()].some((id) => leader.has(id))) lined++;
+      }
+    }
+    expect(lined / ticks).toBeLessThan(0.02);
+  });
+});
+
 /** Seconds a bot may stay within a metre of one spot, alive and out of contact with any enemy. */
 const STILL = 5;
 
