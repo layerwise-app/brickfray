@@ -310,3 +310,34 @@ html.bf-touch .bf-menu-lang-item {
   white-space: nowrap;
   opacity: 0.78;
 }
+
+/* The room's hero tiles: the menu's tiles, six across the settings panel and as large as its width allows. */
+.bf-lobby-heroes {
+  --u: 1px;
+  --thumb: clamp(40px, (100cqw - 50px) / 6 - 8px, 84px);
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  justify-items: center;
+  gap: 10px;
+  padding-top: 6px;
+  container-type: inline-size;
+}
+.bf-lobby-heroes .bf-menu-pick {
+  width: 100%;
+  gap: 6px;
+}
+.bf-lobby-heroes .bf-menu-pick-name {
+  font-size: 13px;
+}
+@media (max-height: 560px) {
+  .bf-lobby-heroes {
+    --thumb: clamp(36px, (100cqw - 50px) / 6 - 8px, 48px);
+    padding-top: 2px;
+  }
+  .bf-lobby-heroes .bf-menu-pick {
+    gap: 3px;
+  }
+  .bf-lobby-heroes .bf-menu-pick-name {
+    font-size: 11px;
+  }
+}

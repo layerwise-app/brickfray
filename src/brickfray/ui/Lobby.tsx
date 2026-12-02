@@ -8,6 +8,8 @@ import { useT } from './i18n';
 import { Avatar } from './board/Avatar';
 import { CopyIcon, DoorIcon, PlayIcon } from './icons';
 import { LobbySeats } from './LobbySeats';
+import { HeroPicks, pickHero } from './HeroPicks';
+import type { CharacterId } from '../characters/types';
 import { SnapbotPrimer, SoloBrief } from './hud/SoloBrief';
 
 const MAPS = ['plaza', 'fortress', 'docks', 'temple'] as const;
@@ -18,6 +20,7 @@ export function Lobby() {
   const app = useApp();
   const { t } = useT();
   const [copied, setCopied] = useState(false);
+  const [hero, setHero] = useState<CharacterId>(game.settings.character);
   const lobby = app.lobby;
   if (!lobby) return null;
   const s = lobby.settings;
@@ -114,6 +117,17 @@ export function Lobby() {
               <SeatsSlider settings={s} humans={lobby.players.length} disabled={!host} onSeats={(seats) => set({ seats })} />
             </div>
             )}
+            <Field label={t('hero')}>
+              <div className='bf-lobby-heroes'>
+                <HeroPicks
+                  character={hero}
+                  onPick={(id) => {
+                    setHero(id);
+                    pickHero(game, id);
+                  }}
+                />
+              </div>
+            </Field>
           </section>
 
           <section className='bf-panel bf-studs flex flex-col gap-3 p-5'>

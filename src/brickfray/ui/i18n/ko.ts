@@ -53,6 +53,7 @@ export const ko: Dictionary = {
   mode: '모드',
   map: '맵',
   timeLimit: '제한 시간',
+  hero: '영웅',
   minutes: '{n}분',
   start: '시작',
   waitingForHost: '방장이 시작하기를 기다리는 중…',

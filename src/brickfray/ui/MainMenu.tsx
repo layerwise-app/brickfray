@@ -1,5 +1,5 @@
 import { lazy, startTransition, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ROSTER, CHARACTER_IDS } from '../characters/roster';
+import { ROSTER } from '../characters/roster';
 import type { CharacterId } from '../characters/types';
 import { refreshPortraits } from '../game/portraits';
 import { coverStage } from '../game/showroom';
@@ -19,7 +19,7 @@ import { ProfileChip } from './board/ProfileChip';
 import { canFullscreen, setFullscreen } from '../game/touch-screen';
 import { InstallButton } from './touch/InstallGuide';
 import { frameRect, toFrame } from './touch/landscape';
-import { heroTile } from './hero-tile';
+import { HeroPicks, pickHero } from './HeroPicks';
 import { flushMatches } from '../../lib/board/client/sync';
 import './menu.css';
 import './menu-motion.css';
@@ -125,9 +125,7 @@ export function MainMenu({ openSettings }: { openSettings: () => void }) {
 
   const pick = (id: CharacterId) => {
     setCharacter(id);
-    game.audio.play('uiHover', { volume: 0.6 });
-    // The figure changes once the menu has drawn the new name, so building a figure not built yet cannot hold it back.
-    requestAnimationFrame(() => setTimeout(() => game.setCharacter(id)));
+    pickHero(game, id);
   };
 
   // A transition: the open dialog (or the bare menu) stays until the next one has its code, instead of a blank beat.
@@ -205,14 +203,7 @@ export function MainMenu({ openSettings }: { openSettings: () => void }) {
             <Loadout character={character} />
           </div>
           <div data-cover className='bf-menu-picker'>
-            {CHARACTER_IDS.map((id) => (
-              <button key={id} onClick={() => pick(id)} aria-pressed={id === character} className='bf-menu-pick'>
-                <span className='bf-menu-thumb' style={{ background: heroTile(id) }}>
-                  {app.portraits[id] && <img src={app.portraits[id]} alt='' draggable={false} />}
-                </span>
-                <span className='bf-menu-pick-name'>{ROSTER[id].name}</span>
-              </button>
-            ))}
+            <HeroPicks character={character} onPick={pick} />
           </div>
         </section>
 

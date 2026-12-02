@@ -1,4 +1,5 @@
 import type { Peer as PeerType } from 'peerjs';
+import { ROSTER } from '../characters/roster';
 import type { CharacterId } from '../characters/types';
 import { MATCH, TICK } from '../sim/constants';
 import { Match } from '../sim/match';
@@ -124,7 +125,7 @@ export class HostSession {
         if (m.v !== PROTOCOL_VERSION) return this.send(link, { t: 'refused', reason: 'version' });
         if (this.humanCount() >= MATCH.maxPlayers) return this.send(link, { t: 'refused', reason: 'full' });
         link.name = cleanName(m.name) ?? DEFAULT_NAME;
-        link.character = m.character;
+        if (isHero(m.character)) link.character = m.character;
         link.token = String(m.token).slice(0, 64);
         this.links.set(link.id, link);
         this.fitSeats();
@@ -143,6 +144,7 @@ export class HostSession {
         return;
       }
       case 'character':
+        if (!isHero(m.character)) return;
         link.character = m.character;
         this.changed();
         return;
@@ -313,4 +315,9 @@ export class HostSession {
       peer?.destroy();
     }, 150);
   }
+}
+
+/** A peer's pick is only trusted once it names a hero: anything else would spawn a player with no model or loadout. */
+function isHero(id: unknown): id is CharacterId {
+  return typeof id === 'string' && Object.hasOwn(ROSTER, id);
 }

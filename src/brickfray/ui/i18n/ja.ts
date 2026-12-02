@@ -53,6 +53,7 @@ export const ja: Dictionary = {
   mode: 'モード',
   map: 'マップ',
   timeLimit: '制限時間',
+  hero: 'ヒーロー',
   minutes: '{n}分',
   start: '開始',
   waitingForHost: 'ホストの開始を待っています…',

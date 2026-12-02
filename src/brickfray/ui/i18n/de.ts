@@ -53,6 +53,7 @@ export const de: Dictionary = {
   mode: 'Modus',
   map: 'Karte',
   timeLimit: 'Zeitlimit',
+  hero: 'Held',
   minutes: '{n} Min.',
   start: 'Starten',
   waitingForHost: 'Warte auf den Host …',

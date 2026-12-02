@@ -52,6 +52,7 @@ export const en = {
   mode: 'Mode',
   map: 'Map',
   timeLimit: 'Time limit',
+  hero: 'Hero',
   minutes: '{n} min',
   start: 'Start',
   waitingForHost: 'Waiting for the host…',

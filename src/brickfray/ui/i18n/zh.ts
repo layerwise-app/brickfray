@@ -53,6 +53,7 @@ export const zh: Dictionary = {
   mode: '模式',
   map: '地图',
   timeLimit: '时长',
+  hero: '英雄',
   minutes: '{n} 分钟',
   start: '开始',
   waitingForHost: '等待房主开始…',
