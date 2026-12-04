@@ -6,7 +6,7 @@
 
 ![Brickfray main menu](docs/screenshots/menu.jpg)
 
-Brickfray is an original arena shooter: six brick-built heroes, four maps, online matches for up to ten players, and a solo wave mode against Snapbots. Rooms are hosted peer to peer in the browser, so a match needs no game server. It runs on desktop with a mouse, keyboard or gamepad, and on phones and tablets with touch controls.
+Brickfray is an original arena shooter: 6 brick-built heroes, 4 maps, online matches for up to 12 players, and a solo wave mode against Snapbots. Rooms are hosted peer to peer in the browser, so a match needs no game server. It runs on desktop with a mouse, keyboard or gamepad, and on phones and tablets with touch controls.
 
 ## Gameplay
 
@@ -20,8 +20,8 @@ Brickfray is an original arena shooter: six brick-built heroes, four maps, onlin
 ### Modes
 
 - **Free-for-all**: everyone for themselves.
-- **Team deathmatch**: two equal teams. The host sets the team size and the time limit.
-- **Waves (solo)**: hold out against Snapbot waves on Easy, Normal or Hard. Each cleared wave offers a choice of three upgrades, and Megabot boss waves arrive along the way.
+- **Team deathmatch**: 2 equal teams. The host sets the team size and the time limit.
+- **Waves (solo)**: hold out against Snapbot waves on Easy, Normal or Hard. Each cleared wave offers a choice of 3 upgrades, and Megabot boss waves arrive along the way.
 
 Empty seats in online matches fill with bots. Bots only act on what they can see and hear: line of sight, a view cone, reaction time, and the rough direction of footsteps and gunfire.
 
@@ -44,10 +44,10 @@ Each hero has a fixed loadout: a primary, a sidearm, a melee weapon and grenades
 
 ### More
 
-- Kill chains up to five, a voiced announcer, medals and achievements.
+- Kill chains up to 5, a voiced announcer, medals and achievements.
 - Leaderboards and player profiles.
-- Seven languages: English, 中文, Español, Français, Deutsch, 日本語 and 한국어.
-- Three quality tiers. Each tier sets resolution first, then shadows and effects. An optional auto-resolution mode holds the frame rate.
+- 7 languages: English, 中文, Español, Français, Deutsch, 日本語 and 한국어.
+- 3 quality tiers. Each tier sets resolution first, then shadows and effects. An optional auto-resolution mode holds the frame rate.
 
 ## Controls
 
@@ -79,7 +79,7 @@ Brickfray plays best in Chrome or another Chromium browser. In fullscreen there,
 src/
   brickfray/
     engine/      renderer, materials, quality tiers, resolution scaling
-    world/       the four maps, scenery and backdrops
+    world/       the 4 maps, scenery and backdrops
     characters/  hero models and animation
     weapons/     weapon definitions, loadouts and view models
     sim/         shared simulation: movement, combat, bots, waves, match rules
